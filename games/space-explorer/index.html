@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رائد الفضاء - لعبة تعليمية تفاعلية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(to bottom, #0a0e2e, #000000);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        .planet {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .planet::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3) 0%, transparent 50%);
+            border-radius: 50%;
+        }
+
+        .planet:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.4);
+        }
+
+        .planet-texture {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            mix-blend-mode: overlay;
+            opacity: 0.7;
+        }
+
+        .planet-1 {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .planet-2 {
+            background: linear-gradient(135deg, #f59e0b, #b45309);
+        }
+
+        .planet-3 {
+            background: linear-gradient(135deg, #10b981, #047857);
+        }
+
+        .planet-ring {
+            position: absolute;
+            width: 150%;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transform: rotate(-20deg);
+            top: 50%;
+            left: -25%;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .rocket {
+            transition: all 0.5s ease;
+            animation: float 3s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .cage {
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+            position: relative;
+        }
+
+        .word-card {
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .word-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .word-card.dragging {
+            opacity: 0.8;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+            min-width: 60px;
+            min-height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            position: relative;
+            transition: all 0.2s ease;
+            vertical-align: middle;
+            padding: 0 5px;
+        }
+
+        .drop-zone.highlight {
+            background-color: rgba(100, 200, 255, 0.2);
+            border-color: rgba(100, 200, 255, 0.8);
+            transform: scale(1.05);
+        }
+
+        .drop-zone.filled {
+            border: none;
+            background-color: rgba(74, 222, 128, 0.2);
+            color: white;
+        }
+
+        .drop-zone.wrong {
+            border: none;
+            background-color: rgba(239, 68, 68, 0.2);
+            color: white;
+        }
+
+        .poem-line {
+            font-size: 1.2rem;
+            line-height: 2;
+            text-align: center;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .success {
+            animation: success 0.5s;
+        }
+
+        @keyframes success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .robot-eye {
+            animation: blink 4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 48%, 52%, 100% { height: 20px; }
+            50% { height: 5px; }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .planet-name {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .planet-info {
+            position: absolute;
+            top: -30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .planet-container:hover .planet-info {
+            opacity: 1;
+        }
+
+        /* Quest Results Styles */
+        .quest-result {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .quest-result:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .quest-result.completed {
+            border-left-color: #10B981;
+        }
+
+        .quest-result.completed .quest-title {
+            color: #10B981;
+        }
+
+        .quest-result .quest-details {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .quest-result:hover .quest-details {
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-completed {
+            background-color: #10B981;
+            color: white;
+        }
+
+        .badge-wrong {
+            background-color: #EF4444;
+            color: white;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: confetti-fall 5s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .stats-bar {
+            height: 10px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        .stats-bar-correct {
+            background-color: #10B981;
+        }
+
+        .stats-bar-wrong {
+            background-color: #EF4444;
+        }
+
+        /* Island Screen Styles */
+        .island-screen {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sky {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70%;
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF);
+            z-index: 1;
+        }
+
+        .sun {
+            position: absolute;
+            top: 50px;
+            right: 100px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #FFD700, #FFA500);
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            z-index: 2;
+        }
+
+        .cloud {
+            position: absolute;
+            background-color: white;
+            border-radius: 50px;
+            z-index: 2;
+            opacity: 0.9;
+            animation: float-cloud linear infinite;
+        }
+
+        @keyframes float-cloud {
+            0% { transform: translateX(100vw); }
+            100% { transform: translateX(-200px); }
+        }
+
+        .bird {
+            position: absolute;
+            z-index: 2;
+            animation: fly-bird linear infinite;
+        }
+
+        .bird:before, .bird:after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 6px;
+            border-radius: 50% 50% 0 0;
+            background-color: #333;
+        }
+
+        .bird:before {
+            left: -8px;
+            transform: rotate(-20deg);
+            animation: flap-left 0.5s infinite alternate;
+        }
+
+        .bird:after {
+            right: -8px;
+            transform: rotate(20deg);
+            animation: flap-right 0.5s infinite alternate;
+        }
+
+        @keyframes flap-left {
+            0% { transform: rotate(-20deg); }
+            100% { transform: rotate(-60deg); }
+        }
+
+        @keyframes flap-right {
+            0% { transform: rotate(20deg); }
+            100% { transform: rotate(60deg); }
+        }
+
+        @keyframes fly-bird {
+            0% { transform: translateX(-50px); }
+            100% { transform: translateX(calc(100vw + 50px)); }
+        }
+
+        .ocean {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: linear-gradient(to bottom, #1E90FF, #00008B);
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: wave-animation 8s linear infinite;
+        }
+
+        @keyframes wave-animation {
+            0% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(-50%) translateY(5px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+
+        .island {
+            position: absolute;
+            bottom: 20%;
+            width: 200px;
+            height: 120px;
+            z-index: 4;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .island:hover {
+            transform: scale(1.1);
+        }
+
+        .rocky-island {
+            left: 15%;
+            background: radial-gradient(ellipse at bottom, #8B4513, #A0522D);
+            border-radius: 50% 50% 45% 45%;
+        }
+
+        .rocky-island:before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 80px;
+            background: #A0522D;
+            border-radius: 50% 50% 20% 20%;
+        }
+
+        .volcano-island {
+            left: 45%;
+            background: radial-gradient(ellipse at bottom, #8B4513, #A0522D);
+            border-radius: 50% 50% 45% 45%;
+        }
+
+        .volcano-island:before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 100px;
+            background: linear-gradient(to top, #A0522D, #8B0000);
+            border-radius: 30% 30% 0 0;
+            clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+        }
+
+        .volcano-island:after {
+            content: '';
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #FF4500;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #FF4500;
+        }
+
+        .treasure-island {
+            right: 15%;
+            background: radial-gradient(ellipse at bottom, #DAA520, #B8860B);
+            border-radius: 50% 50% 45% 45%;
+        }
+
+        .treasure-island:before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 60px;
+            background: #006400;
+            border-radius: 50% 50% 20% 20%;
+        }
+
+        .treasure-island:after {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: 60px;
+            width: 30px;
+            height: 50px;
+            background: #006400;
+            border-radius: 50% 50% 20% 20%;
+        }
+
+        .island-name {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body class="relative overflow-hidden">
+    <!-- Stars Background -->
+    <div id="stars-container"></div>
+
+    <!-- Main Game Container -->
+    <div id="game-container" class="min-h-screen flex flex-col items-center justify-center p-4 relative z-10">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center fade-in">
+            <h1 class="text-5xl md:text-6xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-blue-400">
+                رائد الفضاء
+            </h1>
+            <p class="text-xl mb-12 max-w-2xl mx-auto">
+                انطلق في رحلة فضائية مثيرة لإنقاذ رواد الفضاء المحتجزين!<br>
+                استخدم معرفتك باللغة العربية لحل الألغاز وإطلاق سراحهم.
+            </p>
+            <button id="start-btn" class="bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold py-4 px-8 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg">
+                ابدأ اللعب <i class="fas fa-rocket ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Rocket Transition Screen -->
+        <div id="rocket-screen" class="hidden text-center">
+            <div class="rocket mb-12">
+                <i class="fas fa-rocket text-6xl text-red-500"></i>
+                <div class="absolute top-0 left-0 w-full h-full bg-white opacity-10 rounded-full blur-md"></div>
+            </div>
+            <p class="text-xl mb-4">نحن ننطلق إلى الفضاء...</p>
+            <div class="w-full bg-gray-800 rounded-full h-4 mb-8">
+                <div id="rocket-progress" class="bg-blue-500 h-4 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Planets Selection Screen -->
+        <div id="planets-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold mb-8">اختر كوكبًا لبدء المغامرة</h2>
+            <div class="flex flex-wrap justify-center gap-12 mb-12">
+                <div class="planet-container">
+                    <div class="planet planet-1 w-32 h-32 rounded-full cursor-pointer" data-planet="1">
+                        <div class="planet-texture" style="background-image: url('https://www.transparenttextures.com/patterns/cartographer.png')"></div>
+                        <div class="planet-ring"></div>
+                    </div>
+                    <div class="planet-info">الكوكب الأزرق - عالم البحار الشاسعة</div>
+                    <div class="planet-name">الكوكب الأزرق</div>
+                </div>
+                <div class="planet-container">
+                    <div class="planet planet-2 w-32 h-32 rounded-full cursor-pointer" data-planet="2">
+                        <div class="planet-texture" style="background-image: url('https://www.transparenttextures.com/patterns/asfalt-dark.png')"></div>
+                        <div class="planet-ring"></div>
+                    </div>
+                    <div class="planet-info">الكوكب البرتقالي - أرض البراكين النشطة</div>
+                    <div class="planet-name">الكوكب البرتقالي</div>
+                </div>
+                <div class="planet-container">
+                    <div class="planet planet-3 w-32 h-32 rounded-full cursor-pointer" data-planet="3">
+                        <div class="planet-texture" style="background-image: url('https://www.transparenttextures.com/patterns/connected.png')"></div>
+                    </div>
+                    <div class="planet-info">الكوكب الأخضر - غابات خضراء مترامية الأطراف</div>
+                    <div class="planet-name">الكوكب الأخضر</div>
+                </div>
+            </div>
+            <button id="select-planet-btn" class="bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105">
+                ابدأ التحدي
+            </button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="hidden w-full max-w-4xl">
+            <div class="flex justify-between items-start mb-8">
+                <div class="robot flex items-center">
+                    <div class="relative bg-gray-300 rounded-full w-16 h-20 flex items-center justify-center mr-3">
+                        <div class="absolute top-4 left-4 w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                            <div class="robot-eye bg-blue-600 w-6 h-5 rounded-full"></div>
+                        </div>
+                        <div class="absolute top-4 right-4 w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                            <div class="robot-eye bg-blue-600 w-6 h-5 rounded-full"></div>
+                        </div>
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 w-8 h-4 bg-gray-500 rounded-full"></div>
+                    </div>
+                    <div id="robot-message" class="bg-gray-700 p-4 rounded-lg max-w-xs">
+                        مرحبًا! ساعدني في حل هذا اللغز لإنقاذ رائد الفضاء!
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-3 rounded-lg">
+                    <p class="text-yellow-400">الكوكب: <span id="current-planet">الأزرق</span></p>
+                    <p class="text-green-400">المرحلة: <span id="current-level">1</span>/<span id="total-levels">3</span></p>
+                    <p class="text-red-400">الأخطاء: <span id="wrong-answers">0</span></p>
+                </div>
+            </div>
+
+            <div class="cage bg-gray-900 bg-opacity-50 rounded-lg p-8 mb-8 text-center relative">
+                <div class="absolute top-4 left-4 text-yellow-400 text-2xl">
+                    <i class="fas fa-globe"></i>
+                </div>
+                <div class="absolute top-4 right-4 text-yellow-400 text-2xl">
+                    <i class="fas fa-star"></i>
+                </div>
+
+                <div class="flex justify-center items-center mb-6">
+                    <div class="astronaut bg-white bg-opacity-90 rounded-full w-20 h-20 flex items-center justify-center mr-4">
+                        <i class="fas fa-user-astronaut text-gray-800 text-3xl"></i>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl">رائد الفضاء المحتجز</p>
+                        <p class="text-gray-400">يحتاج إلى مساعدتك لحل اللغز!</p>
+                    </div>
+                </div>
+
+                <div class="poem-container bg-gray-800 bg-opacity-70 p-6 rounded-lg mb-6">
+                    <div class="poem-line mb-4">
+                        <span>إذا المرء لم يدنس من اللؤم عرضه</span>
+                    </div>
+                    <div class="poem-line mb-4">
+                        <span>فكل رداء يرتديه <span class="drop-zone" data-word="جميل"></span></span>
+                    </div>
+                    <div class="poem-line">
+                        <span>وإن هو لم يحمل على النفس ضيمها <span class="drop-zone" data-word="فليس"></span> إلى حسن الثناء سبيل</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="word-bank" class="bg-gray-800 bg-opacity-70 p-4 rounded-lg mb-8">
+                <h3 class="text-center mb-4 font-bold">اختر الكلمات الصحيحة:</h3>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <div class="word-card bg-blue-500 hover:bg-blue-400 text-white py-2 px-4 rounded-full cursor-pointer" draggable="true" data-word="جميل">
+                        جميل
+                    </div>
+                    <div class="word-card bg-blue-500 hover:bg-blue-400 text-white py-2 px-4 rounded-full cursor-pointer" draggable="true" data-word="قبيح">
+                        قبيح
+                    </div>
+                    <div class="word-card bg-blue-500 hover:bg-blue-400 text-white py-2 px-4 rounded-full cursor-pointer" draggable="true" data-word="فليس">
+                        فليس
+                    </div>
+                    <div class="word-card bg-blue-500 hover:bg-blue-400 text-white py-2 px-4 rounded-full cursor-pointer" draggable="true" data-word="فهنالك">
+                        فهنالك
+                    </div>
+                    <div class="word-card bg-blue-500 hover:bg-blue-400 text-white py-2 px-4 rounded-full cursor-pointer" draggable="true" data-word="حزين">
+                        حزين
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button id="next-level-btn" class="bg-green-500 hover:bg-green-400 text-white font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105 hidden">
+                    انتقل إلى الكوكب التالي <i class="fas fa-arrow-left ml-2"></i>
+                </button>
+                <button id="hint-btn" class="bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105 mr-4">
+                    مساعدة <i class="fas fa-lightbulb ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="victory-screen" class="hidden text-center">
+            <div class="mb-8">
+                <i class="fas fa-trophy text-6xl text-yellow-400 mb-4"></i>
+                <h2 class="text-4xl font-bold mb-4">تهانينا!</h2>
+                <p class="text-xl mb-6 max-w-2xl mx-auto">
+                    لقد نجحت في إنقاذ جميع رواد الفضاء!<br>
+                    شكرًا لمساعدتك في هذه المغامرة الفضائية.
+                </p>
+                <div class="flex justify-center space-x-4 mb-8">
+                    <div class="astronaut bg-white bg-opacity-90 rounded-full w-16 h-16 flex items-center justify-center">
+                        <i class="fas fa-user-astronaut text-gray-800 text-xl"></i>
+                    </div>
+                    <div class="astronaut bg-white bg-opacity-90 rounded-full w-16 h-16 flex items-center justify-center">
+                        <i class="fas fa-user-astronaut text-gray-800 text-xl"></i>
+                    </div>
+                    <div class="astronaut bg-white bg-opacity-90 rounded-full w-16 h-16 flex items-center justify-center">
+                        <i class="fas fa-user-astronaut text-gray-800 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quest Results -->
+            <div id="quest-results" class="w-full max-w-3xl mx-auto bg-gray-800 bg-opacity-70 p-6 rounded-lg mb-8">
+                <h3 class="text-2xl font-bold mb-6">نتائج المهمات الفضائية</h3>
+
+                <div class="text-right">
+                    <div class="quest-result completed mb-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="quest-title font-bold text-lg">الكوكب الأزرق</h4>
+                                <span class="text-gray-400 text-sm">مهمة الشعر العربي</span>
+                            </div>
+                            <span class="badge badge-completed">مكتمل</span>
+                        </div>
+                        <div class="quest-details">
+                            <p class="text-gray-300">أكملت قصيدة "إذا المرء لم يدنس من اللؤم عرضه" بنجاح</p>
+                            <p class="text-yellow-400 mt-2"><i class="fas fa-star"></i> 3 نجوم</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-sm mr-2">الإجابات الصحيحة:</span>
+                                <div class="flex-1">
+                                    <div class="stats-bar">
+                                        <div class="stats-bar-correct" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-1">
+                                <span class="text-sm mr-2">الأخطاء:</span>
+                                <div class="flex-1">
+                                    <div class="stats-bar">
+                                        <div class="stats-bar-wrong" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quest-result completed mb-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="quest-title font-bold text-lg">الكوكب البرتقالي</h4>
+                                <span class="text-gray-400 text-sm">مهمة الأمثال العربية</span>
+                            </div>
+                            <span class="badge badge-completed">مكتمل</span>
+                        </div>
+                        <div class="quest-details">
+                            <p class="text-gray-300">حللت لغز "لا تشكُ للناس جرحًا أنت صاحبه" بشكل صحيح</p>
+                            <p class="text-yellow-400 mt-2"><i class="fas fa-star"></i> 3 نجوم</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-sm mr-2">الإجابات الصحيحة:</span>
+                                <div class="flex-1">
+                                    <div class="stats-bar">
+                                        <div class="stats-bar-correct, style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-1">
+                                <span class="text-sm mr-2">الأخطاء:</span>
+                                <div class="flex-1">
+                                    <div class="stats-bar">
+                                        <div class="stats-bar-wrong" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quest-result completed">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="quest-title font-bold text-lg">الكوكب الأخضر</h4>
+                                <span class="text-gray-400 text-sm">مهمة الحكم العربية</span>
+                            </div>
+                            <span class="badge badge-completed">مكتمل</span>
+                        </div>
+                        <div class="quest-details">
+                            <p class="text-gray-300">أكملت بيت الشعر "اصبر على مر الجفا من حبيب" ببراعة</p>
+                            <p class="text-yellow-400 mt-2"><i class="fas fa-star"></i> 3 نجوم</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-sm mr-2">الإجابات الصحيحة:</span>
+                                <div class="flex-1">
+                                    <div class="stats-bar">
+                                        <div class="stats-bar-correct" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-1">
+                                <span class="text-sm mr-2">الأخطاء:</span>
+                                <div class="flex-1">
+                                    <div class="stats-bar">
+                                        <div class="stats-bar-wrong" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-gray-900 rounded-lg">
+                    <h4 class="font-bold text-xl mb-2">إحصائيات اللعبة</h4>
+                    <div class="flex justify-around">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-blue-400">3</div>
+                            <div class="text-gray-400">الكواكب المكتملة</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-yellow-400">9</div>
+                            <div class="text-gray-400">النجوم المحققة</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-400">100%</div>
+                            <div class="text-gray-400">معدل النجاح</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-red-400">0</div>
+                            <div class="text-gray-400">الأخطاء</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 px-6 rounded-full transition-all transform hover:scale-105">
+                ابدأ المغامرة من جديد <i class="fas fa-redo ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="background-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-sci-fi-ambience-285.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="click-sound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="success-sound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="error-sound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-warning-alarm-688.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="rocket-sound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-spaceship-engines-starting-1695.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="celebration-sound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Game State
+        const gameState = {
+            currentScreen: 'start',
+            currentPlanet: 1,
+            currentLevel: 1,
+            totalLevels: 3, // Total number of levels (planets)
+            unlockedPlanets: 3, // All planets unlocked by default
+            completedLevels: 0,
+            completedPlanets: [],
+            wrongAnswers: 0,
+            planetStats: {
+                1: { wrongAnswers: 0, correctAnswers: 0 },
+                2: { wrongAnswers: 0, correctAnswers: 0 },
+                3: { wrongAnswers: 0, correctAnswers: 0 }
+            },
+            poems: [
+                {
+                    planetName: "الكوكب الأزرق",
+                    missionName: "مهمة الشعر العربي",
+                    lines: [
+                        "إذا المرء لم يدنس من اللؤم عرضه",
+                        "فكل رداء يرتديه جميل",
+                        "وإن هو لم يحمل على النفس ضيمها فليس إلى حسن الثناء سبيل"
+                    ],
+                    missingWords: ["جميل", "فليس"],
+                    options: ["جميل", "قبيح", "فليس", "فهنالك", "حزين"],
+                    description: "أكملت قصيدة \"إذا المرء لم يدنس من اللؤم عرضه\" بنجاح"
+                },
+                {
+                    planetName: "الكوكب البرتقالي",
+                    missionName: "مهمة الأمثال العربية",
+                    lines: [
+                        "لا تشكُ للناس جرحًا أنت صاحبه",
+                        "لا يؤلم الجرح إلا من به ألم",
+                        "إن الشكاية تغري السامع بالذي وإن تسكت فرب ساكت عليم"
+                    ],
+                    missingWords: ["لا", "وإن"],
+                    options: ["لا", "نعم", "وإن", "حتى", "ربما"],
+                    description: "حللت لغز \"لا تشكُ للناس جرحًا أنت صاحبه\" بشكل صحيح"
+                },
+                {
+                    planetName: "الكوكب الأخضر",
+                    missionName: "مهمة الحكم العربية",
+                    lines: [
+                        "اصبر على مر الجفا من حبيب",
+                        "فربما صحت الأحبة بعد",
+                        "وما انتفاع أخي الدنيا بناظره إذا استوت عنده الأنوار والظلم"
+                    ],
+                    missingWords: ["فربما", "وما"],
+                    options: ["فربما", "وما", "حينئذ", "لعل", "ربما"],
+                    description: "أكملت بيت الشعر \"اصبر على مر الجفا من حبيب\" ببراعة"
+                }
+            ],
+            currentPoem: null
+        };
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            rocket: document.getElementById('rocket-screen'),
+            planets: document.getElementById('planets-screen'),
+            game: document.getElementById('game-screen'),
+            victory: document.getElementById('victory-screen')
+        };
+
+        const audioElements = {
+            background: document.getElementById('background-music'),
+            click: document.getElementById('click-sound'),
+            success: document.getElementById('success-sound'),
+            error: document.getElementById('error-sound'),
+            rocket: document.getElementById('rocket-sound'),
+            celebration: document.getElementById('celebration-sound')
+        };
+
+        // Initialize game
+        document.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            setupEventListeners();
+
+            // Start background music (muted by default)
+            audioElements.background.volume = 0.3;
+            audioElements.background.play().catch(e => console.log("Autoplay prevented"));
+        });
+
+        // Create stars background
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            const starCount = 200;
+
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+
+                // Random properties
+                const size = Math.random() * 3;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const duration = 2 + Math.random() * 3;
+                const delay = Math.random() * 5;
+
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.setProperty('--duration', `${duration}s`);
+                star.style.animationDelay = `${delay}s`;
+
+                container.appendChild(star);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Start button
+            document.getElementById('start-btn').addEventListener('click', startGame);
+
+            // Planet selection
+            document.getElementById('select-planet-btn').addEventListener('click', selectPlanet);
+
+            // Planet click
+            document.querySelectorAll('.planet').forEach(planet => {
+                planet.addEventListener('click', function() {
+                    const planetNum = parseInt(this.dataset.planet);
+
+                    // Highlight selected planet
+                    document.querySelectorAll('.planet').forEach(p => {
+                        p.classList.remove('ring-4', 'ring-yellow-400');
+                    });
+                    this.classList.add('ring-4', 'ring-yellow-400');
+
+                    gameState.currentPlanet = planetNum;
+                    document.getElementById('current-planet').textContent =
+                        planetNum === 1 ? 'الأزرق' : planetNum === 2 ? 'البرتقالي' : 'الأخضر';
+
+                    playSound('click');
+                });
+            });
+
+            // Next level button
+            document.getElementById('next-level-btn').addEventListener('click', nextLevel);
+
+            // Hint button
+            document.getElementById('hint-btn').addEventListener('click', showHint);
+
+            // Restart button
+            document.getElementById('restart-btn').addEventListener('click', restartGame);
+
+            // Setup drag and drop
+            setupDragAndDrop();
+        }
+
+        // Setup drag and drop functionality
+        function setupDragAndDrop() {
+            const wordCards = document.querySelectorAll('.word-card');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            wordCards.forEach(card => {
+                card.addEventListener('dragstart', dragStart);
+                card.addEventListener('dragend', dragEnd);
+                card.addEventListener('touchstart', touchStart, { passive: false });
+                card.addEventListener('touchend', touchEnd, { passive: false });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragenter', dragEnter);
+                zone.addEventListener('dragover', dragOver);
+                zone.addEventListener('dragleave', dragLeave);
+                zone.addEventListener('drop', drop);
+                zone.addEventListener('touchmove', touchMove, { passive: false });
+                zone.addEventListener('touchend', touchDrop, { passive: false });
+            });
+
+            // Prevent default touch behavior
+            document.addEventListener('touchmove', function(e) {
+                if (document.querySelector('.word-card.dragging')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
+
+        // Touch event variables
+        let draggedWord = null;
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        function touchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+            draggedWord = this;
+
+            // Simulate drag start
+            this.classList.add('dragging');
+            this.style.position = 'fixed';
+            this.style.zIndex = '1000';
+            this.style.transform = 'scale(1.1)';
+            this.style.boxShadow = '0 0 15px rgba(255, 255, 255, 0.7)';
+
+            // Position the word at touch point
+            updateWordPosition(touch.clientX, touch.clientY);
+        }
+
+        function touchMove(e) {
+            if (!draggedWord) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            updateWordPosition(touch.clientX, touch.clientY);
+
+            // Highlight drop zones when touched
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                if (touch.clientX > rect.left && touch.clientX < rect.right &&
+                    touch.clientY > rect.top && touch.clientY < rect.bottom) {
+                    zone.classList.add('highlight');
+                } else {
+                    zone.classList.remove('highlight');
+                }
+            });
+        }
+
+        function touchEnd(e) {
+            if (!draggedWord) return;
+            e.preventDefault();
+
+            // Reset word position
+            draggedWord.classList.remove('dragging');
+            draggedWord.style.position = '';
+            draggedWord.style.zIndex = '';
+            draggedWord.style.transform = '';
+            draggedWord.style.boxShadow = '';
+            draggedWord.style.left = '';
+            draggedWord.style.top = '';
+
+            draggedWord = null;
+        }
+
+        function touchDrop(e) {
+            if (!draggedWord) return;
+            e.preventDefault();
+
+            const touch = e.changedTouches[0];
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            dropZones.forEach(zone => {
+                const rect = zone.getBoundingClientRect();
+                if (touch.clientX > rect.left && touch.clientX < rect.right &&
+                    touch.clientY > rect.top && touch.clientY < rect.bottom) {
+                    zone.classList.remove('highlight');
+
+                    const word = draggedWord.dataset.word;
+                    const correctWord = zone.dataset.word;
+
+                    if (word === correctWord) {
+                        // Correct answer
+                        zone.innerHTML = word;
+                        zone.classList.add('filled');
+                        zone.classList.remove('drop-zone');
+
+                        // Disable the word card
+                        document.querySelectorAll('.word-card').forEach(card => {
+                            if (card.dataset.word === word) {
+                                card.classList.add('bg-green-500', 'cursor-default');
+                                card.setAttribute('draggable', 'false');
+                            }
+                        });
+
+                        playSound('success');
+                        zone.classList.add('success');
+
+                        // Update statistics
+                        gameState.planetStats[gameState.currentPlanet].correctAnswers++;
+                        document.getElementById('wrong-answers').textContent =
+                            gameState.planetStats[gameState.currentPlanet].wrongAnswers;
+
+                        // Check if both words are filled
+                        checkLevelCompletion();
+                    } else {
+                        // Wrong answer
+                        playSound('error');
+                        draggedWord.classList.add('shake');
+                        setTimeout(() => {
+                            draggedWord.classList.remove('shake');
+                        }, 500);
+
+                        // Update statistics
+                        gameState.planetStats[gameState.currentPlanet].wrongAnswers++;
+                        gameState.wrongAnswers++;
+                        document.getElementById('wrong-answers').textContent =
+                            gameState.planetStats[gameState.currentPlanet].wrongAnswers;
+
+                        // Show wrong answer temporarily
+                        zone.innerHTML = word;
+                        zone.classList.add('wrong');
+
+                        setTimeout(() => {
+                            zone.innerHTML = '';
+                            zone.classList.remove('wrong');
+                        }, 1000);
+                    }
+                }
+            });
+
+            // Reset
+            touchEnd(e);
+        }
+
+        function updateWordPosition(x, y) {
+            if (!draggedWord) return;
+            draggedWord.style.left = (x - draggedWord.offsetWidth / 2) + 'px';
+            draggedWord.style.top = (y - draggedWord.offsetHeight / 2) + 'px';
+        }
+
+        // Drag and drop handlers
+        function dragStart(e) {
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', this.dataset.word);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function dragEnd() {
+            this.classList.remove('dragging');
+        }
+
+        function dragEnter(e) {
+            e.preventDefault();
+            this.classList.add('highlight');
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function dragLeave() {
+            this.classList.remove('highlight');
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            this.classList.remove('highlight');
+
+            const word = e.dataTransfer.getData('text/plain');
+            const correctWord = this.dataset.word;
+
+            if (word === correctWord) {
+                // Correct answer
+                this.innerHTML = word;
+                this.classList.add('filled');
+                this.classList.remove('drop-zone');
+                this.removeAttribute('draggable');
+
+                // Disable the word card
+                document.querySelectorAll('.word-card').forEach(card => {
+                    if (card.dataset.word === word) {
+                        card.classList.add('bg-green-500', 'cursor-default');
+                        card.setAttribute('draggable', 'false');
+                    }
+                });
+
+                playSound('success');
+                this.classList.add('success');
+
+                // Update statistics
+                gameState.planetStats[gameState.currentPlanet].correctAnswers++;
+                document.getElementById('wrong-answers').textContent =
+                    gameState.planetStats[gameState.currentPlanet].wrongAnswers;
+
+                // Check if both words are filled
+                checkLevelCompletion();
+            } else {
+                // Wrong answer
+                playSound('error');
+                document.querySelector(`.word-card[data-word="${word}"]`).classList.add('shake');
+                setTimeout(() => {
+                    document.querySelector(`.word-card[data-word="${word}"]`).classList.remove('shake');
+                }, 500);
+
+                // Update statistics
+                gameState.planetStats[gameState.currentPlanet].wrongAnswers++;
+                gameState.wrongAnswers++;
+                document.getElementById('wrong-answers').textContent =
+                    gameState.planetStats[gameState.currentPlanet].wrongAnswers;
+
+                // Show wrong answer temporarily
+                this.innerHTML = word;
+                this.classList.add('wrong');
+
+                setTimeout(() => {
+                    this.innerHTML = '';
+                    this.classList.remove('wrong');
+                }, 1000);
+            }
+        }
+
+        // Check if level is completed
+        function checkLevelCompletion() {
+            const remainingDropZones = document.querySelectorAll('.drop-zone');
+            if (remainingDropZones.length === 0) {
+                // Level completed
+                document.querySelectorAll('.lock').forEach(lock => {
+                    lock.classList.remove('text-yellow-400');
+                    lock.classList.add('text-green-400');
+                    lock.innerHTML = '<i class="fas fa-lock-open"></i>';
+                });
+
+                document.getElementById('robot-message').textContent = 'أحسنت! لقد حررت رائد الفضاء!';
+                document.getElementById('next-level-btn').classList.remove('hidden');
+
+                gameState.completedLevels++;
+            }
+        }
+
+        // Start game
+        function startGame() {
+            playSound('click');
+            screens.start.classList.add('hidden');
+            screens.rocket.classList.remove('hidden');
+
+            // Rocket animation
+            audioElements.rocket.play();
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 5;
+                document.getElementById('rocket-progress').style.width = `${progress}%`;
+
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    setTimeout(() => {
+                        screens.rocket.classList.add('hidden');
+                        screens.planets.classList.remove('hidden');
+
+                        // Select first planet by default
+                        document.querySelector(`.planet[data-planet="1"]`).click();
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        // Select planet and start level
+        function selectPlanet() {
+            playSound('click');
+            screens.planets.classList.add('hidden');
+            screens.game.classList.remove('hidden');
+
+            // Set current level (always 1 since we only have one level per planet now)
+            gameState.currentLevel = 1;
+            document.getElementById('current-level').textContent = gameState.currentLevel;
+            document.getElementById('total-levels').textContent = gameState.totalLevels;
+
+            // Reset wrong answers counter for this planet
+            document.getElementById('wrong-answers').textContent =
+                gameState.planetStats[gameState.currentPlanet].wrongAnswers;
+
+            // Load poem for current planet
+            loadPoem(gameState.currentPlanet - 1);
+        }
+
+        // Load poem for level
+        function loadPoem(index) {
+            gameState.currentPoem = gameState.poems[index];
+
+            // Display poem lines with missing words
+            const poemContainer = document.querySelector('.poem-container');
+            poemContainer.innerHTML = '';
+
+            gameState.currentPoem.lines.forEach((line, i) => {
+                const lineDiv = document.createElement('div');
+                lineDiv.classList.add('poem-line');
+
+                if (i === 0) {
+                    // First line (complete)
+                    lineDiv.textContent = line;
+                } else {
+                    // Lines with missing words
+                    const parts = line.split(gameState.currentPoem.missingWords[i-1]);
+                    lineDiv.innerHTML = `
+                        <span>${parts[0]}<span class="drop-zone" data-word="${gameState.currentPoem.missingWords[i-1]}"></span>${parts[1]}</span>
+                    `;
+                }
+
+                poemContainer.appendChild(lineDiv);
+            });
+
+            // Setup word bank
+            const wordBank = document.getElementById('word-bank');
+            const wordCardsContainer = wordBank.querySelector('.flex');
+            wordCardsContainer.innerHTML = '';
+
+            gameState.currentPoem.options.forEach(word => {
+                const card = document.createElement('div');
+                card.classList.add('word-card', 'bg-blue-500', 'hover:bg-blue-400', 'text-white', 'py-2', 'px-4', 'rounded-full', 'cursor-pointer');
+                card.setAttribute('draggable', 'true');
+                card.dataset.word = word;
+                card.textContent = word;
+                wordCardsContainer.appendChild(card);
+            });
+
+            // Hide next level button
+            document.getElementById('next-level-btn').classList.add('hidden');
+
+            // Robot message
+            document.getElementById('robot-message').textContent = 'مرحبًا! ساعدني في حل هذا اللغز لإنقاذ رائد الفضاء!';
+
+            // Re-setup drag and drop
+            setupDragAndDrop();
+        }
+
+        // Next level - now moves to next planet after completing one level
+        function nextLevel() {
+            playSound('click');
+
+            // Planet completed
+            gameState.completedPlanets.push(gameState.currentPlanet);
+
+            // Check if all planets completed
+            if (gameState.completedPlanets.length >= gameState.totalLevels) {
+                // Game completed - show victory screen with quest results
+                showVictoryScreen();
+            } else {
+                // Go back to planet selection
+                screens.game.classList.add('hidden');
+                screens.planets.classList.remove('hidden');
+
+                // Select next planet (find first uncompleted planet)
+                let nextPlanet = 1;
+                while (gameState.completedPlanets.includes(nextPlanet)) {
+                    nextPlanet++;
+                }
+
+                document.querySelector(`.planet[data-planet="${nextPlanet}"]`).click();
+            }
+        }
+
+        // Show victory screen with quest results
+        function showVictoryScreen() {
+            screens.game.classList.add('hidden');
+            screens.victory.classList.remove('hidden');
+
+            // Play celebration sound
+            playSound('celebration');
+
+            // Create confetti effect
+            createConfetti();
+
+            // Calculate total wrong answers
+            const totalWrongAnswers = Object.values(gameState.planetStats).reduce((sum, planet) => sum + planet.wrongAnswers, 0);
+
+            // Update quest results dynamically
+            const questResultsContainer = document.getElementById('quest-results');
+            const questResultsHTML = `
+                <h3 class="text-2xl font-bold mb-6">نتائج المهمات الفضائية</h3>
+
+                <div class="text-right">
+                    ${gameState.poems.map((poem, index) => {
+                        const planetNum = index + 1;
+                        const planetStats = gameState.planetStats[planetNum];
+                        const totalAnswers = planetStats.correctAnswers + planetStats.wrongAnswers;
+                        const correctPercentage = totalAnswers > 0 ? Math.round((planetStats.correctAnswers / totalAnswers) * 100) : 100;
+                        const wrongPercentage = 100 - correctPercentage;
+
+                        return `
+                        <div class="quest-result completed mb-4">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h4 class="quest-title font-bold text-lg">${poem.planetName}</h4>
+                                    <span class="text-gray-400 text-sm">${poem.missionName}</span>
+                                </div>
+                                <span class="badge ${planetStats.wrongAnswers > 0 ? 'badge-wrong' : 'badge-completed'}">
+                                    ${planetStats.wrongAnswers > 0 ? `${planetStats.wrongAnswers} أخطاء` : 'مكتمل'}
+                                </span>
+                            </div>
+                            <div class="quest-details">
+                                <p class="text-gray-300">${poem.description}</p>
+                                <p class="text-yellow-400 mt-2"><i class="fas fa-star"></i> ${3 - Math.min(planetStats.wrongAnswers, 2)} نجوم</p>
+                                <div class="flex items-center mt-2">
+                                    <span class="text-sm mr-2">الإجابات الصحيحة:</span>
+                                    <div class="flex-1">
+                                        <div class="stats-bar">
+                                            <div class="stats-bar-correct" style="width: ${correctPercentage}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center mt-1">
+                                    <span class="text-sm mr-2">الأخطاء:</span>
+                                    <div class="flex-1">
+                                        <div class="stats-bar">
+                                            <div class="stats-bar-wrong" style="width: ${wrongPercentage}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="mt-8 p-4 bg-gray-900 rounded-lg">
+                    <h4 class="font-bold text-xl mb-2">إحصائيات اللعبة</h4>
+                    <div class="flex justify-around">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-blue-400">${gameState.completedPlanets.length}</div>
+                            <div class="text-gray-400">الكواكب المكتملة</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-yellow-400">${Object.values(gameState.planetStats).reduce((sum, planet) => sum + (3 - Math.min(planet.wrongAnswers, 2)), 0)}</div>
+                            <div class="text-gray-400">النجوم المحققة</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-400">${Math.round((Object.values(gameState.planetStats).reduce((sum, planet) => sum + planet.correctAnswers, 0) /
+                                (Object.values(gameState.planetStats).reduce((sum, planet) => sum + planet.correctAnswers + planet.wrongAnswers, 0)) || 0) * 100)}%</div>
+                            <div class="text-gray-400">معدل النجاح</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-red-400">${totalWrongAnswers}</div>
+                            <div class="text-gray-400">الأخطاء</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            questResultsContainer.innerHTML = questResultsHTML;
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff'];
+
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+
+                // Random properties
+                const size = Math.random() * 10 + 5;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const left = Math.random() * 100;
+                const duration = 3 + Math.random() * 4;
+                const delay = Math.random() * 5;
+
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                confetti.style.left = `${left}%`;
+                confetti.style.backgroundColor = color;
+                confetti.style.animationDuration = `${duration}s`;
+                confetti.style.animationDelay = `${delay}s`;
+
+                document.body.appendChild(confetti);
+
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // Show hint
+        function showHint() {
+            playSound('click');
+
+            // Find first unfilled drop zone
+            const dropZone = document.querySelector('.drop-zone');
+            if (dropZone) {
+                const correctWord = dropZone.dataset.word;
+
+                // Highlight correct word
+                const wordCard = document.querySelector(`.word-card[data-word="${correctWord}"]`);
+                wordCard.classList.add('ring-4', 'ring-yellow-400');
+
+                // Robot message
+                document.getElementById('robot-message').textContent = `جرب كلمة "${correctWord}" في الفراغ الأول!`;
+
+                // Remove highlight after 3 seconds
+                setTimeout(() => {
+                    wordCard.classList.remove('ring-4', 'ring-yellow-400');
+                }, 3000);
+            }
+        }
+
+        // Restart game
+        function restartGame() {
+            playSound('click');
+
+            // Reset game state
+            gameState.currentScreen = 'start';
+            gameState.currentPlanet = 1;
+            gameState.currentLevel = 1;
+            gameState.unlockedPlanets = 3;
+            gameState.completedLevels = 0;
+            gameState.completedPlanets = [];
+            gameState.wrongAnswers = 0;
+            gameState.planetStats = {
+                1: { wrongAnswers: 0, correctAnswers: 0 },
+                2: { wrongAnswers: 0, correctAnswers: 0 },
+                3: { wrongAnswers: 0, correctAnswers: 0 }
+            };
+
+            // Show start screen
+            screens.victory.classList.add('hidden');
+            screens.start.classList.remove('hidden');
+        }
+
+        // Play sound
+        function playSound(type) {
+            if (audioElements[type]) {
+                audioElements[type].currentTime = 0;
+                audioElements[type].play();
+            }
+        }
+    </script>
+<p style="border-radius: 8px; text-align: center; font-size: 12px; color: #fff; margin-top: 16px;position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, 0.8); padding: 4px 8px;">Made with <img src="https://enzostvs-deepsite.hf.space/logo.svg" alt="DeepSite Logo" style="width: 16px; height: 16px; vertical-align: middle;display:inline-block;margin-right:3px;filter:brightness(0) invert(1);"><a href="https://enzostvs-deepsite.hf.space" style="color: #fff;text-decoration: underline;" target="_blank" >DeepSite</a> - 🧬 <a href="https://enzostvs-deepsite.hf.space?remix=k33rim/astro" style="color: #fff;text-decoration: underline;" target="_blank" >Remix</a></p></body>
+</html>
