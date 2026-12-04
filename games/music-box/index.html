@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة صندوق الموسيقى السحري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f3e7e9 0%, #e3eeff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .music-box {
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.2));
+            transform-style: preserve-3d;
+        }
+        
+        .music-note {
+            position: absolute;
+            opacity: 0;
+            animation: float-note 8s linear infinite;
+            z-index: 10;
+        }
+        
+        .card-pop {
+            animation: pop 0.5s ease-out;
+        }
+        
+        .correct-answer {
+            animation: correct 0.7s ease;
+        }
+        
+        .wrong-answer {
+            animation: wrong 0.7s ease;
+        }
+        
+        .ladder-step {
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .character {
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-style: preserve-3d;
+        }
+        
+        .poem-line {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transform-style: preserve-3d;
+        }
+        
+        .blank-space {
+            border-bottom: 3px dashed #6b7280;
+            display: inline-block;
+            min-width: 100px;
+            position: relative;
+            transition: all 0.3s ease;
+            margin: 0 2px;
+        }
+        
+        .blank-space::after {
+            content: '؟';
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8b5cf6;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .music-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+        
+        .music-card:hover {
+            transform: translateY(-8px) rotateX(10deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .music-card:active {
+            transform: scale(0.95) rotateX(5deg);
+        }
+        
+        .ladder {
+            perspective: 1000px;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            opacity: 0;
+            z-index: 100;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px) rotateY(0deg); }
+            50% { transform: translateY(-20px) rotateY(5deg); }
+            100% { transform: translateY(0px) rotateY(0deg); }
+        }
+        
+        @keyframes float-note {
+            0% { transform: translateY(0) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 0.8; transform: scale(1); }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-600px) rotate(360deg) scale(0.5); opacity: 0; }
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0) rotateX(90deg); opacity: 0; }
+            80% { transform: scale(1.1) rotateX(-5deg); }
+            100% { transform: scale(1) rotateX(0deg); opacity: 1; }
+        }
+        
+        @keyframes correct {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(74, 222, 128, 0); }
+            50% { transform: scale(1.1) rotate(5deg); box-shadow: 0 0 30px rgba(74, 222, 128, 0.7); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(74, 222, 128, 0); }
+        }
+        
+        @keyframes wrong {
+            0% { transform: translateX(0); background-color: inherit; }
+            25% { transform: translateX(-10px); background-color: rgba(239, 68, 68, 0.2); }
+            50% { transform: translateX(10px); background-color: rgba(239, 68, 68, 0.3); }
+            75% { transform: translateX(-10px); background-color: rgba(239, 68, 68, 0.2); }
+            100% { transform: translateX(0); background-color: inherit; }
+        }
+        
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(1000px) rotate(360deg); opacity: 0; }
+        }
+        
+        @keyframes box-open {
+            0% { transform: rotateX(0deg); }
+            100% { transform: rotateX(-30deg); }
+        }
+        
+        .animate-box-open {
+            animation: box-open 2s forwards;
+        }
+        
+        @keyframes character-jump {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-50px) scale(1.2); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .glow {
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px -5px #8b5cf6; }
+            to { box-shadow: 0 0 20px 5px #8b5cf6; }
+        }
+        
+        /* Improved ladder styles */
+        .ladder-container {
+            height: 400px;
+            position: relative;
+            margin: 40px 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .ladder {
+            width: 120px;
+            height: 100%;
+            position: relative;
+        }
+        
+        .ladder-rail {
+            position: absolute;
+            width: 6px;
+            background: linear-gradient(to bottom, #d97706, #f59e0b);
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .ladder-rail.left {
+            left: 0;
+            height: 100%;
+        }
+        
+        .ladder-rail.right {
+            right: 0;
+            height: 100%;
+        }
+        
+        .ladder-rung {
+            position: absolute;
+            width: 108px;
+            height: 8px;
+            background: linear-gradient to right, #d97706, #f59e0b);
+            border-radius: 3px;
+            left: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .character-container {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 10;
+        }
+        
+        .character {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(to bottom right, #3b82f6, #1d4ed8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+            transform-origin: center bottom;
+        }
+        
+        .character i {
+            color: white;
+            font-size: 24px;
+        }
+        
+        .character-shadow {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 10px;
+            background: rgba(0,0,0,0.1);
+            border-radius: 50%;
+            filter: blur(3px);
+        }
+        
+        /* Animation for character jumping */
+        @keyframes jump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start py-8 px-4">
+    <!-- Game Container -->
+    <div id="game-container" class="w-full max-w-4xl flex flex-col items-center relative">
+        <!-- Floating Music Notes Background -->
+        <div id="music-notes-bg" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        
+        <!-- Music Box -->
+        <div id="music-box" class="music-box relative w-56 h-56 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-8">
+            <div class="absolute inset-0 rounded-xl border-4 border-white opacity-30"></div>
+            <div class="absolute top-0 w-full h-1/5 bg-white bg-opacity-30 rounded-t-xl"></div>
+            <div class="absolute bottom-0 w-3/4 h-1 bg-white bg-opacity-50"></div>
+            <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 w-28 h-10 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full"></div>
+            <div class="absolute -top-20 left-1/2 transform -translate-x-1/2 w-20 h-20 bg-gradient-to-br from-purple-300 to-pink-300 rounded-full flex items-center justify-center shadow-lg">
+                <i class="fas fa-music text-white text-3xl"></i>
+            </div>
+            <div class="w-40 h-40 bg-white bg-opacity-20 rounded-full flex items-center justify-center shadow-inner">
+                <div class="w-32 h-32 bg-white bg-opacity-30 rounded-full flex items-center justify-center">
+                <i class="fas fa-music text-white text-5xl animate-spin-slow"></i>
+                </div>
+            </div>
+            <div id="box-lid" class="absolute top-0 left-0 w-full h-1/5 bg-gradient-to-br from-purple-600 to-pink-600 rounded-t-xl origin-bottom transform transition-transform duration-1000"></div>
+        </div>
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="text-center mb-8 w-full">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">صندوق الموسيقى السحري</h1>
+            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">ساعد البطل في تسلق السلم الموسيقي بإكمال الأبيات الشعرية بشكل صحيح وافتح الصندوق السحري!</p>
+            
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-full max-w-md bg-white bg-opacity-80 rounded-xl p-6 shadow-lg mb-6">
+                    <h3 class="text-xl font-semibold text-purple-700 mb-3">كيفية اللعب:</h3>
+                    <ul class="text-right space-y-2 text-gray-700">
+                        <li class="flex items-start">
+                            <span class="bg-purple-100 text-purple-800 rounded-full w-6 h-6 flex items-center justify-center mr-2">1</span>
+                            <span>استمع إلى البيت الشعري الناقص</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-purple-100 text-purple-800 rounded-full w-6 h-6 flex items-center justify-center mr-2">2</span>
+                            <span>اضغط على البطاقات لسماع الكلمات</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-purple-100 text-purple-800 rounded-full w-6 h-6 flex items-center justify-center mr-2">3</span>
+                            <span>اختر الكلمة الصحيحة لإكمال البيت</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-purple-100 text-purple-800 rounded-full w-6 h-6 flex items-center justify-center mr-2">4</span>
+                            <span>اصعد درجة في السلم مع كل إجابة صحيحة</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <button id="start-btn" class="glow bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-4 rounded-full text-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center">
+                    <i class="fas fa-play ml-2"></i>
+                    ابدأ المغامرة
+                </button>
+            </div>
+        </div>
+        
+        <!-- Game Area (Hidden Initially) -->
+        <div id="game-area" class="w-full hidden">
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-4 mb-8">
+                <div id="progress-bar" class="progress-bar bg-gradient-to-r from-purple-400 to-pink-400 h-4 rounded-full" style="width: 0%"></div>
+            </div>
+            
+            <!-- Poem Display -->
+            <div id="poem-display" class="poem-line p-8 mb-8 w-full text-center text-2xl font-medium text-gray-800 relative">
+                <div id="poem-line-text" class="leading-relaxed">إنتظر جار تحميل البيت الشعري...</div>
+                <div id="poem-audio-btn" class="absolute left-6 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-200 transition">
+                    <i class="fas fa-volume-up text-purple-600 text-xl"></i>
+                </div>
+            </div>
+            
+            <!-- Answer Cards -->
+            <div id="answer-cards" class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 w-full"></div>
+            
+            <!-- Helper Message -->
+            <div id="helper-message" class="bg-blue-100 border-r-4 border-blue-500 text-blue-700 px-6 py-4 rounded-lg mb-8 w-full hidden" role="alert">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 pt-1">
+                        <i id="helper-icon" class="fas fa-info-circle text-blue-500 text-xl"></i>
+                    </div>
+                    <div class="mr-3">
+                        <p id="helper-text" class="text-lg"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ladder Area -->
+            <div class="ladder-container">
+                <div class="ladder">
+                    <div class="ladder-rail left"></div>
+                    <div class="ladder-rail right"></div>
+                    
+                    <!-- Ladder Rungs - 6 steps total -->
+                    <div class="ladder-rung" style="bottom: 0px;"></div>
+                    <div class="ladder-rung" style="bottom: 80px;"></div>
+                    <div class="ladder-rung" style="bottom: 160px;"></div>
+                    <div class="ladder-rung" style="bottom: 240px;"></div>
+                    <div class="ladder-rung" style="bottom: 320px;"></div>
+                    <div class="ladder-rung" style="bottom: 400px;"></div>
+                    
+                    <!-- Character -->
+                    <div id="character-container" class="character-container" style="bottom: 0px;">
+                        <div id="character" class="character">
+                            <i class="fas fa-child"></i>
+                        </div>
+                        <div class="character-shadow"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Completion Screen (Hidden Initially) -->
+        <div id="completion-screen" class="hidden w-full text-center py-12">
+            <div id="final-music-box" class="music-box w-64 h-64 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto mb-8 animate-box-open">
+                <div class="w-48 h-48 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-music text-white text-6xl animate-spin-slow"></i>
+                </div>
+            </div>
+            
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">مبروك! لقد فتحت الصندوق الموسيقي!</h2>
+            <p class="text-2xl text-gray-600 mb-8">إليك القصيدة كاملة التي أكملتها:</p>
+            
+            <div id="full-poem" class="bg-white bg-opacity-85 p-8 rounded-xl shadow-2xl mb-8 text-2xl text-gray-700 leading-relaxed max-w-3xl mx-auto">
+                <!-- Poem will be inserted here -->
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <button id="play-again-btn" class="glow bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-4 rounded-full text-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center">
+                    <i class="fas fa-redo-alt ml-2"></i>
+                    العب مرة أخرى
+                </button>
+                <button id="new-poem-btn" class="glow bg-gradient-to-r from-blue-500 to-teal-500 text-white px-10 py-4 rounded-full text-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center">
+                    <i class="fas fa-book ml-2"></i>
+                    قصيدة جديدة
+                </button>
+            </div>
+            
+            <div id="confetti-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        </div>
+    </div>
+    
+    <!-- Audio Elements -->
+    <audio id="correct-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+    <audio id="wrong-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+    <audio id="music-sound" src="https://assets.mixkit.co/music/preview/mixkit-happy-times-158.mp3"></audio>
+    <audio id="step-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3"></audio>
+    <audio id="word-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3"></audio>
+    <audio id="box-open-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-magic-sparkles-1680.mp3"></audio>
+    
+    <script>
+        // Enhanced Game Data with blanks in every line
+        const poems = [
+            {
+                title: "إرادة الحياة",
+                lines: [
+                    "إذا الشعب يومًا أراد الحياة",
+                    "فلا بدّ أن يستجيب القدر",
+                    "ولا بدّ للليل أن ينجلي",
+                    "ولا بدّ للقيد أن ينكسر"
+                ],
+                blanks: [
+                    { 
+                        lineIndex: 0, 
+                        wordIndex: 3, 
+                        options: ["أراد", "النصر", "الحرية", "السعادة"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 1, 
+                        wordIndex: 4, 
+                        options: ["يستجيب", "يستمع", "يسمع", "يتبع"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 2, 
+                        wordIndex: 4, 
+                        options: ["ينجلي", "ينتهي", "يختفي", "يغيب"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 3, 
+                        wordIndex: 4, 
+                        options: ["ينكسر", "ينتهي", "يختفي", "يغيب"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    }
+                ]
+            },
+            {
+                title: "أحلام النخيل",
+                lines: [
+                    "في ظلّ النخيل سكنت أحلامي",
+                    "وعند الفجر يصدح البلبل",
+                    "وفي المساء تهمس الأوراق",
+                    "قصصًا من زمن جميل"
+                ],
+                blanks: [
+                    { 
+                        lineIndex: 0, 
+                        wordIndex: 2, 
+                        options: ["النخيل", "الشجر", "الغصن", "الورق"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 1, 
+                        wordIndex: 3, 
+                        options: ["الفجر", "الصباح", "الضحى", "النهار"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 2, 
+                        wordIndex: 2, 
+                        options: ["المساء", "الليل", "العشاء", "الغروب"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 3, 
+                        wordIndex: 3, 
+                        options: ["زمن", "عهد", "وقت", "حين"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    }
+                ]
+            },
+            {
+                title: "حب الوطن",
+                lines: [
+                    "وطني لو شغلت بالخلد عنه",
+                    "نازعتني إليه في الخلد نفسي",
+                    "وإذا ما ذكرتك يا وطني",
+                    "تفتحت أبواب السماء"
+                ],
+                blanks: [
+                    { 
+                        lineIndex: 0, 
+                        wordIndex: 2, 
+                        options: ["شغلت", "انشغلت", "ذهبت", "ذهلت"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 1, 
+                        wordIndex: 2, 
+                        options: ["نازعتني", "جذبتني", "سحبتني", "أخذتني"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 2, 
+                        wordIndex: 3, 
+                        options: ["ذكرتك", "رأيتك", "حلمتك", "شوقتك"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    },
+                    { 
+                        lineIndex: 3, 
+                        wordIndex: 1, 
+                        options: ["تفتحت", "انفتحت", "انشقت", "توسعت"], 
+                        correct: 0,
+                        audioClues: [
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arrow-whoosh-1491.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3",
+                            "https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"
+                        ]
+                    }
+                ]
+            }
+        ];
+        
+        // Game State
+        let currentPoemIndex = 0;
+        let currentBlankIndex = 0;
+        let currentStep = 0;
+        const totalSteps = 6;
+        let audioElements = {};
+        let completedPoemIndex = 0; // Track which poem was completed
+        
+        // DOM Elements
+        const gameContainer = document.getElementById('game-container');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameArea = document.getElementById('game-area');
+        const poemDisplay = document.getElementById('poem-display');
+        const poemLineText = document.getElementById('poem-line-text');
+        const poemAudioBtn = document.getElementById('poem-audio-btn');
+        const answerCards = document.getElementById('answer-cards');
+        const helperMessage = document.getElementById('helper-message');
+        const helperText = document.getElementById('helper-text');
+        const helperIcon = document.getElementById('helper-icon');
+        const characterContainer = document.getElementById('character-container');
+        const character = document.getElementById('character');
+        const progressBar = document.getElementById('progress-bar');
+        const completionScreen = document.getElementById('completion-screen');
+        const fullPoem = document.getElementById('full-poem');
+        const finalMusicBox = document.getElementById('final-music-box');
+        const boxLid = document.getElementById('box-lid');
+        const confettiContainer = document.getElementById('confetti-container');
+        const musicNotesBg = document.getElementById('music-notes-bg');
+        const startBtn = document.getElementById('start-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const newPoemBtn = document.getElementById('new-poem-btn');
+        
+        // Audio Elements
+        const correctSound = document.getElementById('correct-sound');
+        const wrongSound = document.getElementById('wrong-sound');
+        const musicSound = document.getElementById('music-sound');
+        const stepSound = document.getElementById('step-sound');
+        const wordSound = document.getElementById('word-sound');
+        const boxOpenSound = document.getElementById('box-open-sound');
+        
+        // Initialize audio elements for words
+        function initAudioElements() {
+            poems.forEach((poem, poemIndex) => {
+                poem.blanks.forEach((blank, blankIndex) => {
+                    blank.options.forEach((option, optionIndex) => {
+                        const audio = new Audio(blank.audioClues[optionIndex]);
+                        audioElements[`poem-${poemIndex}-blank-${blankIndex}-option-${optionIndex}`] = audio;
+                    });
+                });
+            });
+        }
+        
+        // Create floating music notes background
+        function createMusicNotesBackground() {
+            const notes = ['♪', '♫', '♩', '♬', '♭', '♮', '♯'];
+            const colors = ['text-purple-300', 'text-pink-300', 'text-blue-300', 'text-yellow-300'];
+            
+            for (let i = 0; i < 30; i++) {
+                const note = document.createElement('div');
+                note.className = `music-note ${colors[Math.floor(Math.random() * colors.length)]} text-4xl`;
+                note.textContent = notes[Math.floor(Math.random() * notes.length)];
+                note.style.left = `${Math.random() * 100}%`;
+                note.style.top = `${Math.random() * 100}%`;
+                note.style.animationDelay = `${Math.random() * 10}s`;
+                note.style.animationDuration = `${8 + Math.random() * 10}s`;
+                musicNotesBg.appendChild(note);
+            }
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#8b5cf6', '#ec4899', '#3b82f6', '#10b981', '#f59e0b'];
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.width = `${5 + Math.random() * 10}px`;
+                confetti.style.height = `${5 + Math.random() * 10}px`;
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confetti.style.opacity = '1';
+                confetti.style.animation = `confetti-fall ${3 + Math.random() * 5}s linear forwards`;
+                confetti.style.animationDelay = `${Math.random() * 2}s`;
+                confettiContainer.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 8000);
+            }
+        }
+        
+        // Initialize game
+        function initGame() {
+            currentBlankIndex = 0;
+            currentStep = 0;
+            characterContainer.style.bottom = '0px';
+            progressBar.style.width = '0%';
+            updatePoemDisplay();
+            createMusicNotesBackground();
+            initAudioElements();
+        }
+        
+        // Update poem display
+        function updatePoemDisplay() {
+            const poem = poems[currentPoemIndex];
+            const blank = poem.blanks[currentBlankIndex];
+            const line = poem.lines[blank.lineIndex];
+            
+            // Split line into words properly for RTL
+            const words = [];
+            let currentWord = '';
+            for (let i = 0; i < line.length; i++) {
+                const char = line[i];
+                if (char === ' ') {
+                    if (currentWord) {
+                        words.push(currentWord);
+                        currentWord = '';
+                    }
+                } else {
+                    currentWord += char;
+                }
+            }
+            if (currentWord) words.push(currentWord);
+            
+            // Create the line with blank
+            let html = '';
+            words.forEach((word, index) => {
+                if (index === blank.wordIndex) {
+                    html += `<span class="blank-space" data-blank-index="${currentBlankIndex}"></span> `;
+                } else {
+                    html += `${word} `;
+                }
+            });
+            
+            poemLineText.innerHTML = html;
+            
+            // Create answer cards
+            answerCards.innerHTML = '';
+            blank.options.forEach((option, index) => {
+                const card = document.createElement('div');
+                card.className = 'music-card bg-white p-6 rounded-xl shadow-md flex items-center justify-center text-2xl font-medium text-gray-700 card-pop';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.innerHTML = `
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-100 to-pink-100 flex items-center justify-center mr-3 cursor-pointer hover:bg-purple-200 transition">
+                        <i class="fas fa-volume-up text-purple-600"></i>
+                    </div>
+                    <span>${option}</span>
+                `;
+                card.dataset.option = option;
+                card.dataset.correct = index === blank.correct;
+                card.dataset.audioKey = `poem-${currentPoemIndex}-blank-${currentBlankIndex}-option-${index}`;
+                
+                // Add click event to word
+                card.querySelector('.fa-volume-up').parentElement.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    playWordSound(card.dataset.audioKey);
+                });
+                
+                card.addEventListener('click', () => checkAnswer(card));
+                answerCards.appendChild(card);
+            });
+            
+            // Show helper message
+            helperMessage.classList.remove('hidden', 'bg-red-100', 'border-red-500', 'text-red-700', 'bg-green-100', 'border-green-500', 'text-green-700');
+            helperMessage.classList.add('bg-blue-100', 'border-blue-500', 'text-blue-700');
+            helperIcon.className = 'fas fa-info-circle text-blue-500 text-xl';
+            helperText.textContent = 'استمع إلى الكلمات ثم اختر الكلمة الصحيحة لإكمال البيت الشعري';
+            
+            // Set up poem audio button
+            poemAudioBtn.onclick = () => {
+                // In a real app, this would play the poem line audio
+                wordSound.play();
+            };
+        }
+        
+        // Play word sound
+        function playWordSound(audioKey) {
+            if (audioElements[audioKey]) {
+                wordSound.play();
+                // In a real app, we would play the actual word audio
+                // audioElements[audioKey].play();
+            }
+        }
+        
+        // Check answer
+        function checkAnswer(card) {
+            const isCorrect = card.dataset.correct === 'true';
+            
+            if (isCorrect) {
+                // Correct answer
+                card.classList.add('correct-answer');
+                correctSound.play();
+                
+                // Update helper message
+                helperMessage.classList.remove('bg-blue-100', 'border-blue-500', 'text-blue-700');
+                helperMessage.classList.add('bg-green-100', 'border-green-500', 'text-green-700');
+                helperIcon.className = 'fas fa-check-circle text-green-500 text-xl';
+                helperText.textContent = 'أحسنت! لقد وضعت الكلمة الصحيحة!';
+                
+                // Fill in the blank
+                const blankSpace = document.querySelector(`.blank-space[data-blank-index="${currentBlankIndex}"]`);
+                if (blankSpace) {
+                    blankSpace.innerHTML = card.dataset.option;
+                    blankSpace.classList.remove('blank-space');
+                    blankSpace.style.borderBottom = 'none';
+                    blankSpace.style.color = '#10b981';
+                    blankSpace.style.fontWeight = 'bold';
+                }
+                
+                // Move character up the ladder with a jump animation
+                setTimeout(() => {
+                    stepSound.play();
+                    currentStep++;
+                    
+                    // Calculate new character position (80px per step)
+                    const newBottom = Math.min(currentStep * 80, 400); // 400px is the height of the ladder
+                    characterContainer.style.bottom = `${newBottom}px`;
+                    
+                    // Add jump animation
+                    character.style.animation = 'jump 0.5s';
+                    
+                    // Update progress bar
+                    const overallProgress = (currentStep / totalSteps) * 100;
+                    progressBar.style.width = `${Math.min(overallProgress, 100)}%`;
+                    
+                    // Remove jump animation after it completes
+                    setTimeout(() => {
+                        character.style.animation = '';
+                    }, 500);
+                    
+                    // Check if game is complete
+                    if (currentStep >= totalSteps) {
+                        setTimeout(() => completeGame(), 1000);
+                    } else {
+                        // Move to next blank or poem
+                        setTimeout(() => {
+                            currentBlankIndex++;
+                            if (currentBlankIndex >= poems[currentPoemIndex].blanks.length) {
+                                currentPoemIndex = (currentPoemIndex + 1) % poems.length;
+                                currentBlankIndex = 0;
+                            }
+                            updatePoemDisplay();
+                        }, 1000);
+                    }
+                }, 800);
+            } else {
+                // Wrong answer
+                card.classList.add('wrong-answer');
+                wrongSound.play();
+                
+                // Update helper message
+                helperMessage.classList.remove('bg-blue-100', 'border-blue-500', 'text-blue-700');
+                helperMessage.classList.add('bg-red-100', 'border-red-500', 'text-red-700');
+                helperIcon.className = 'fas fa-times-circle text-red-500 text-xl';
+                helperText.textContent = 'أوه، ليست هذه الكلمة المناسبة! لا بأس، جرب مرة أخرى. استمع جيدًا للكلمات.';
+                
+                // Add shake animation to character
+                character.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    character.style.animation = '';
+                }, 500);
+                
+                // Reset helper message after delay
+                setTimeout(() => {
+                    helperMessage.classList.remove('bg-red-100', 'border-red-500', 'text-red-700');
+                    helperMessage.classList.add('bg-blue-100', 'border-blue-500', 'text-blue-700');
+                    helperIcon.className = 'fas fa-info-circle text-blue-500 text-xl';
+                    helperText.textContent = 'استمع إلى الكلمات ثم اختر الكلمة الصحيحة لإكمال البيت الشعري';
+                }, 2000);
+            }
+        }
+        
+        // Complete game
+        function completeGame() {
+            // Store the completed poem index
+            completedPoemIndex = currentPoemIndex;
+            
+            gameArea.classList.add('hidden');
+            completionScreen.classList.remove('hidden');
+            
+            // Display full poem with all lines
+            const poem = poems[completedPoemIndex];
+            fullPoem.innerHTML = `
+                <h3 class="text-3xl font-bold text-purple-700 mb-6">${poem.title}</h3>
+                ${poem.lines.map(line => `<p class="mb-4 text-2xl">${line}</p>`).join('')}
+                <button id="play-poem-btn" class="mt-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-3 rounded-full text-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center mx-auto">
+                    <i class="fas fa-play-circle ml-2 text-xl"></i>
+                    استمع إلى القصيدة كاملة
+                </button>
+            `;
+            
+            // Add event listener to play poem button
+            document.getElementById('play-poem-btn').addEventListener('click', () => {
+                // In a real app, this would play the full poem audio
+                wordSound.play();
+            });
+            
+            // Play music and open box
+            boxOpenSound.play();
+            musicSound.play();
+            boxLid.style.transform = 'rotateX(-30deg)';
+            
+            // Create confetti
+            createConfetti();
+        }
+        
+        // Start new game
+        function startNewGame() {
+            completionScreen.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            boxLid.style.transform = 'rotateX(0deg)';
+            confettiContainer.innerHTML = '';
+            initGame();
+        }
+        
+        // Start with new poem
+        function startWithNewPoem() {
+            currentPoemIndex = (currentPoemIndex + 1) % poems.length;
+            startNewGame();
+        }
+        
+        // Event Listeners
+        startBtn.addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+            gameArea.classList.remove('hidden');
+            initGame();
+        });
+        
+        playAgainBtn.addEventListener('click', startNewGame);
+        newPoemBtn.addEventListener('click', startWithNewPoem);
+        
+        // Initialize
+        createMusicNotesBackground();
+    </script>
+<p style="border-radius: 8px; text-align: center; font-size: 12px; color: #fff; margin-top: 16px;position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, 0.8); padding: 4px 8px;">Made with <img src="https://enzostvs-deepsite.hf.space/logo.svg" alt="DeepSite Logo" style="width: 16px; height: 16px; vertical-align: middle;display:inline-block;margin-right:3px;filter:brightness(0) invert(1);"><a href="https://enzostvs-deepsite.hf.space" style="color: #fff;text-decoration: underline;" target="_blank" >DeepSite</a> - 🧬 <a href="https://enzostvs-deepsite.hf.space?remix=k33rim/music-sana-thanya" style="color: #fff;text-decoration: underline;" target="_blank" >Remix</a></p><p style="border-radius: 8px; text-align: center; font-size: 12px; color: #fff; margin-top: 16px;position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, 0.8); padding: 4px 8px;">Made with <img src="https://enzostvs-deepsite.hf.space/logo.svg" alt="DeepSite Logo" style="width: 16px; height: 16px; vertical-align: middle;display:inline-block;margin-right:3px;filter:brightness(0) invert(1);"><a href="https://enzostvs-deepsite.hf.space" style="color: #fff;text-decoration: underline;" target="_blank" >DeepSite</a> - 🧬 <a href="https://enzostvs-deepsite.hf.space?remix=k33rim/sananna-thnya-music-vbox" style="color: #fff;text-decoration: underline;" target="_blank" >Remix</a></p></body>
+</html>
