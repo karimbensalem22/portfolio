@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>القرصان المغامر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF);
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Enhanced Wave Styles */
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1200 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" fill="%2300579b"/><path d="M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-41.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z" opacity=".5" fill="%2300579b"/><path d="M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z" fill="%2300579b"/></svg>');
+            background-size: cover;
+            animation: wave 10s linear infinite;
+            filter: drop-shadow(0 -5px 10px rgba(0, 0, 0, 0.2));
+        }
+        
+        .wave::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/water-pattern.png');
+            opacity: 0.3;
+            mix-blend-mode: overlay;
+        }
+        
+        .wave2 {
+            animation: wave 15s linear infinite reverse;
+            opacity: 0.7;
+            bottom: 10px;
+            height: 90px;
+            background-position-y: -10px;
+            filter: drop-shadow(0 -5px 10px rgba(0, 0, 0, 0.1));
+        }
+        
+        .wave3 {
+            animation: wave 20s linear infinite;
+            opacity: 0.5;
+            bottom: 20px;
+            height: 80px;
+            background-position-y: -20px;
+        }
+        
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1200px; }
+        }
+        
+        /* Enhanced Cloud Styles */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            filter: blur(8px);
+            opacity: 0.9;
+            animation: cloudMove linear infinite;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .cloud::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cloud-texture.png');
+            opacity: 0.3;
+            border-radius: inherit;
+            mix-blend-mode: overlay;
+        }
+        
+        .cloud::after {
+            content: "";
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            right: -10%;
+            bottom: -10%;
+            background: radial-gradient(circle at center, white 0%, transparent 70%);
+            border-radius: inherit;
+            opacity: 0.4;
+        }
+        
+        @keyframes cloudMove {
+            0% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(5px) translateY(-3px); }
+            50% { transform: translateX(10px) translateY(0); }
+            75% { transform: translateX(5px) translateY(3px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+        
+        .bird {
+            position: absolute;
+            animation: birdFly linear infinite;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+        }
+        
+        @keyframes birdFly {
+            0% { transform: translateX(-100px) translateY(0); }
+            50% { transform: translateX(0) translateY(-10px); }
+            100% { transform: translateX(100px) translateY(0); }
+        }
+        
+        .ship-sail {
+            animation: sailRock 4s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        
+        @keyframes sailRock {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .pirate-robot {
+            animation: robotWave 2s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        
+        @keyframes robotWave {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+        
+        .start-btn {
+            animation: pulse 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            opacity: 0.2;
+            border-radius: 9999px;
+        }
+        
+        .start-btn::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.3) 45%,
+                rgba(255, 255, 255, 0.3) 55%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px 10px rgba(255, 215, 0, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+        
+        .island-img {
+            position: absolute;
+            bottom: 0;
+            right: 50%;
+            transform: translateX(50%);
+            width: 700px;
+            height: 500px;
+            object-fit: contain;
+            object-position: bottom;
+        }
+        
+        .treasure-box {
+            animation: treasureGlow 2s infinite alternate;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .treasure-box::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/brushed-alum.png');
+            opacity: 0.3;
+        }
+        
+        @keyframes treasureGlow {
+            from { box-shadow: 0 0 10px #FFD700; }
+            to { box-shadow: 0 0 30px #FFD700; }
+        }
+        
+        .drag-item {
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .drag-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cardboard.png');
+            opacity: 0.1;
+        }
+        
+        .drag-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .drag-item.dragging {
+            opacity: 0.7;
+            transform: scale(1.1);
+        }
+        
+        .drop-zone {
+            transition: background-color 0.3s;
+        }
+        
+        .drop-zone.highlight {
+            background-color: rgba(255, 255, 0, 0.3);
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .success {
+            animation: success 1s;
+        }
+        
+        @keyframes success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 5px;
+            animation: firework 1s ease-out;
+            opacity: 0;
+        }
+        
+        @keyframes firework {
+            0% { transform: translate(0, 0); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+        }
+        
+        .stone {
+            background: linear-gradient(to bottom, #9E9E9E, #757575);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stone::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/rocky-wall.png');
+            opacity: 0.3;
+        }
+        
+        .character-img {
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            transition: transform 0.3s;
+        }
+        
+        .character-img:hover {
+            transform: scale(1.05);
+        }
+        
+        .island-selector {
+            transition: all 0.3s;
+            filter: grayscale(100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .island-selector::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cartographer.png');
+            opacity: 0.1;
+            border-radius: 9999px;
+        }
+        
+        .island-selector:hover {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+        
+        .island-selector.active {
+            filter: grayscale(0%);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255,215,0,0.7);
+        }
+        
+        .confirm-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .confirm-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+            opacity: 0.2;
+            border-radius: 9999px;
+        }
+        
+        .confirm-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+        }
+        
+        .confirm-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .bottom-characters {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+        
+        .boat-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+        
+        .robot-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+        
+        .quiz-stone {
+            position: absolute;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            z-index: 20;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            transition: transform 0.3s;
+        }
+        
+        .quiz-stone:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .boat-img {
+            animation: sailRock 4s ease-in-out infinite;
+            transform-origin: bottom;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+        
+        .treasure-lyrics {
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid #FF5722;
+        }
+        
+        /* Island image container styles */
+        .island-container {
+            position: absolute;
+            bottom: 0;
+            right: 50%;
+            transform: translateX(50%);
+            width: 700px;
+            height: 500px;
+        }
+        
+        .island-overlay {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .island-elements {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        /* Treasure box styles */
+        .treasure-box-img {
+            position: absolute;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 100px;
+            cursor: pointer;
+            z-index: 20;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            animation: treasureGlow 2s infinite alternate;
+        }
+        
+        /* Stone button styles */
+        .stone-button {
+            position: absolute;
+            bottom: 51px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 150px;
+            cursor: pointer;
+            z-index: 20;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+        }
+    </style>
+</head>
+<body class="relative overflow-hidden">
+    <!-- Audio Elements -->
+    <audio id="bgMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-pirates-1490.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="waveSound" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-ocean-waves-ambience-1294.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="clickSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="successSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="errorSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="dragSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-whoosh-air-against-fabric-1721.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="robotVoice1">
+        <source src="https://assets.mixkit.co/voice/preview/mixkit-robot-voice-says-welcome-274.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="robotVoice2">
+        <source src="https://assets.mixkit.co/voice/preview/mixkit-robot-voice-says-well-done-275.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="robotVoice3">
+        <source src="https://assets.mixkit.co/voice/preview/mixkit-robot-voice-says-try-again-276.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Enhanced Waves -->
+    <div class="wave"></div>
+    <div class="wave wave2"></div>
+    <div class="wave wave3"></div>
+    
+    <!-- Enhanced Clouds -->
+    <div class="cloud w-40 h-20 top-20 left-10" style="animation-duration: 30s; box-shadow: 0 0 30px rgba(255,255,255,0.7);">
+        <div class="absolute w-24 h-16 bg-white rounded-full top-2 left-4 opacity-80 blur-sm"></div>
+        <div class="absolute w-20 h-14 bg-white rounded-full top-4 right-4 opacity-80 blur-sm"></div>
+        <div class="absolute w-16 h-12 bg-white rounded-full bottom-2 left-8 opacity-80 blur-sm"></div>
+    </div>
+    
+    <div class="cloud w-48 h-24 top-40 right-20" style="animation-duration: 40s; animation-delay: 5s; box-shadow: 0 0 40px rgba(255,255,255,0.7);">
+        <div class="absolute w-28 h-18 bg-white rounded-full top-2 left-6 opacity-80 blur-sm"></div>
+        <div class="absolute w-24 h-16 bg-white rounded-full top-6 right-6 opacity-80 blur-sm"></div>
+        <div class="absolute w-20 h-14 bg-white rounded-full bottom-4 left-10 opacity-80 blur-sm"></div>
+    </div>
+    
+    <div class="cloud w-32 h-16 top-60 left-40" style="animation-duration: 50s; animation-delay: 10s; box-shadow: 0 0 25px rgba(255,255,255,0.7);">
+        <div class="absolute w-20 h-12 bg-white rounded-full top-2 left-4 opacity-80 blur-sm"></div>
+        <div class="absolute w-16 h-10 bg-white rounded-full top-4 right-4 opacity-80 blur-sm"></div>
+        <div class="absolute w-14 h-8 bg-white rounded-full bottom-2 left-6 opacity-80 blur-sm"></div>
+    </div>
+    
+    <!-- Birds -->
+    <div class="bird top-20" style="animation-duration: 15s;">
+        <i class="fas fa-dove text-white text-xl"></i>
+    </div>
+    <div class="bird top-40" style="animation-duration: 20s; animation-delay: 5s;">
+        <i class="fas fa-dove text-white text-xl"></i>
+    </div>
+    
+    <!-- Game Screens -->
+    <div id="startScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000">
+        <div class="relative w-full h-full">
+            <!-- Title -->
+            <h1 class="text-6xl font-bold mb-16 text-center" style="background: linear-gradient(to right, #FF5722, #FFC107); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+                القرصان المغامر
+            </h1>
+            
+            <!-- Bottom Characters Container -->
+            <div class="bottom-characters">
+                <!-- Boat Container -->
+                <div class="boat-container">
+                    <img src="https://i.postimg.cc/7YSDBrXN/pngegg-8.png" alt="قارب القراصنة" class="boat-img w-full h-full">
+                </div>
+                
+                <!-- Pirate Robot Container -->
+                <div class="robot-container">
+                    <img src="https://i.postimg.cc/QNTrtrLr/pngegg-12.png" alt="الروبوت القرصان" class="w-full h-full character-img pirate-robot">
+                </div>
+            </div>
+            
+            <!-- Start Button -->
+            <div class="absolute inset-0 flex items-center justify-center">
+                <button id="startBtn" class="start-btn px-12 py-4 bg-yellow-500 hover:bg-yellow-600 text-white text-2xl font-bold rounded-full shadow-lg transition-all transform hover:scale-105">
+                    ابدأ المغامرة
+                    <i class="fas fa-flag ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="islandSelectionScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 opacity-0 pointer-events-none">
+        <div class="bg-white bg-opacity-80 rounded-xl p-8 w-4/5 max-w-4xl shadow-2xl">
+            <h2 class="text-4xl font-bold text-center mb-8 text-blue-800">اختر جزيرتك الأولى</h2>
+            
+            <div class="flex justify-around mt-8">
+                <div class="island-selector w-48 h-48 rounded-full flex flex-col items-center justify-center cursor-pointer mx-4" data-island="1">
+                    <img src="https://i.postimg.cc/3RdfKjXK/Chat-GPT-Image-8-avr-2025-12-51-06.png" alt="جزيرة الرمال" class="w-24 h-24 mb-2">
+                    <p class="text-xl font-bold">جزيرة الرمال</p>
+                </div>
+                
+                <div class="island-selector w-48 h-48 rounded-full flex flex-col items-center justify-center cursor-pointer mx-4" data-island="2">
+                    <img src="https://i.postimg.cc/NjkzbjGw/Sans-titre-removebg-preview.png" alt="جزيرة البركان" class="w-24 h-24 mb-2">
+                    <p class="text-xl font-bold">جزيرة البركان</p>
+                </div>
+                
+                <div class="island-selector w-48 h-48 rounded-full flex flex-col items-center justify-center cursor-pointer mx-4" data-island="3">
+                    <img src="https://i.postimg.cc/wBxbrY3R/stone-1-removebg-preview.png" alt="جزيرة الصخور" class="w-24 h-24 mb-2">
+                    <p class="text-xl font-bold">جزيرة الصخور</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <button id="confirmIslandBtn" class="confirm-btn px-8 py-3 bg-green-500 hover:bg-green-600 text-white text-xl font-bold rounded-full shadow-lg transition-all transform hover:scale-105 opacity-0">
+                    تأكيد الاختيار
+                    <i class="fas fa-check ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="sailingScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 opacity-0 pointer-events-none">
+        <div class="relative w-full h-full">
+            <!-- Mini Map -->
+            <div class="absolute top-8 left-8 bg-white bg-opacity-70 p-4 rounded-lg shadow-lg">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white">
+                        <i class="fas fa-ship"></i>
+                    </div>
+                    <div class="mx-2 text-gray-800 font-bold" id="currentIslandName">الجزيرة الأولى</div>
+                    <i class="fas fa-arrow-left text-blue-500"></i>
+                </div>
+            </div>
+            
+            <!-- Moving Ship -->
+            <div id="movingShip" class="absolute bottom-20 left-0 transform transition-all duration-5000">
+                <img src="https://i.postimg.cc/7YSDBrXN/pngegg-8.png" alt="قارب القراصنة" class="boat-img w-40 h-40">
+            </div>
+            
+            <!-- Island in distance -->
+            <div id="destinationIsland" class="island-container opacity-0 transition-all duration-2000">
+                <!-- Island image will be added dynamically -->
+            </div>
+        </div>
+    </div>
+    
+    <div id="islandScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 opacity-0 pointer-events-none">
+        <div class="relative w-full h-full">
+            <!-- Island Container -->
+            <div id="currentIsland" class="island-container">
+                <!-- Island image will be added dynamically -->
+                <div class="island-overlay"></div>
+                <div class="island-elements"></div>
+            </div>
+            
+            <!-- Stone Button -->
+            <img id="stoneButton" src="https://i.postimg.cc/c4Bwv4zN/0f754a8f-74f2-405d-8b91-ee041e37f7cb.png" alt="حجر اللغز" class="stone-button">
+        </div>
+    </div>
+    
+    <div id="puzzleScreen" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-all duration-500 opacity-0 pointer-events-none">
+        <div class="bg-white bg-opacity-90 rounded-xl p-8 w-3/4 max-w-2xl shadow-2xl">
+            <h2 class="text-3xl font-bold text-center mb-6 text-blue-800">حل اللغز!</h2>
+            
+            <div class="text-center mb-6 text-xl">
+                <p>املأ الفراغ في الجملة التالية:</p>
+                <p class="mt-4 font-bold text-2xl" id="puzzleText">في البحر يعيش الـــ <span class="drop-zone border-b-4 border-blue-500 px-2 inline-block min-w-20" data-correct="تمساح">_____</span> بينما في البر يعيش الأرنب</p>
+            </div>
+            
+            <div class="flex justify-around mt-8">
+                <div class="drag-item bg-red-100 p-4 rounded-lg cursor-move text-center w-1/4 mx-2" draggable="true" data-answer="تمساح">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3069/3069172.png" alt="تمساح" class="w-20 h-20 mx-auto mb-2">
+                    <p class="font-bold">تمساح</p>
+                    <button class="sound-btn mt-2 text-blue-500">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+                
+                <div class="drag-item bg-blue-100 p-4 rounded-lg cursor-move text-center w-1/4 mx-2" draggable="true" data-answer="فراشة">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3069/3069326.png" alt="فراشة" class="w-20 h-20 mx-auto mb-2">
+                    <p class="font-bold">فراشة</p>
+                    <button class="sound-btn mt-2 text-blue-500">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+                
+                <div class="drag-item bg-green-100 p-4 rounded-lg cursor-move text-center w-1/4 mx-2" draggable="true" data-answer="تفاحة">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3069/3069169.png" alt="تفاحة" class="w-20 h-20 mx-auto mb-2">
+                    <p class="font-bold">تفاحة</p>
+                    <button class="sound-btn mt-2 text-blue-500">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="text-center mt-8">
+                <button id="checkAnswerBtn" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-full">
+                    تحقق من الإجابة
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="treasureScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 opacity-0 pointer-events-none">
+        <div class="relative w-full h-full">
+            <!-- Island with treasure -->
+            <div id="treasureIsland" class="island-container">
+                <!-- Island image will be added dynamically -->
+                <div class="island-overlay"></div>
+                <div class="island-elements"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="treasureOpenScreen" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 transition-all duration-500 opacity-0 pointer-events-none">
+        <div class="bg-white bg-opacity-90 rounded-xl p-8 w-3/4 max-w-2xl shadow-2xl text-center">
+            <h2 class="text-3xl font-bold mb-6 text-yellow-600">تهانينا! لقد وجدت الكنز!</h2>
+            
+            <div class="my-8 p-6 bg-yellow-100 rounded-lg">
+                <p class="text-xl font-bold mb-4">هذه هي المحفوظة التي وجدتها:</p>
+                <div id="treasureContent">
+                    <p class="treasure-lyrics">"في البحر يعيش التمساح بينما في البر يعيش الأرنب"</p>
+                </div>
+            </div>
+            
+            <div class="mt-8">
+                <button id="nextIslandBtn" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-full">
+                    انطلق إلى الجزيرة التالية
+                    <i class="fas fa-arrow-left ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="finalScreen" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-70 transition-all duration-500 opacity-0 pointer-events-none">
+        <div class="bg-white bg-opacity-90 rounded-xl p-8 w-3/4 max-w-3xl shadow-2xl text-center">
+            <h2 class="text-4xl font-bold mb-6 text-yellow-600">تهانينا! لقد أكملت جميع التحديات!</h2>
+            
+            <div class="my-8 p-6 bg-yellow-100 rounded-lg">
+                <p class="text-2xl font-bold mb-4">لقد وجدت جميع المحفوظات:</p>
+                <div id="allTreasures">
+                    <p class="treasure-lyrics">"في البحر يعيش التمساح بينما في البر يعيش الأرنب"</p>
+                    <p class="treasure-lyrics">"الفراشة تطير بين الأزهار وتشرب الرحيق"</p>
+                    <p class="treasure-lyrics">"التفاحة فاكهة لذيذة ومفيدة للصحة"</p>
+                </div>
+            </div>
+            
+            <div class="mt-8">
+                <button id="restartBtn" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-full">
+                    ابدأ المغامرة من جديد
+                    <i class="fas fa-redo ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Game state
+        const gameState = {
+            currentScreen: 'start',
+            currentIsland: 1,
+            selectedIsland: null,
+            totalIslands: 3,
+            completedIslands: [],
+            puzzles: [
+                {
+                    id: 1,
+                    name: "جزيرة الرمال",
+                    type: "sand",
+                    image: "https://i.postimg.cc/7Z3VDsj1/WhatsApp-Image-2025-04-08-at-12-43-45-3-removebg-preview.png",
+                    text: 'في البحر يعيش الـــ _____ بينما في البر يعيش الأرنب',
+                    correctAnswer: 'تمساح',
+                    options: ['تمساح', 'فراشة', 'تفاحة'],
+                    images: [
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069172.png',
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069326.png',
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069169.png'
+                    ],
+                    treasure: 'في البحر يعيش التمساح بينما في البر يعيش الأرنب',
+                    treasureImage: 'https://i.postimg.cc/9F1Jb2b1/treasure-chest.png'
+                },
+                {
+                    id: 2,
+                    name: "جزيرة البركان",
+                    type: "volcano",
+                    image: "https://i.postimg.cc/Th8Vvg9H/WhatsApp-Image-2025-04-08-at-12-43-45-1-removebg-preview.png",
+                    text: 'الـــ _____ تطير بين الأزهار وتشرب الرحيق',
+                    correctAnswer: 'فراشة',
+                    options: ['فراشة', 'تمساح', 'تفاحة'],
+                    images: [
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069326.png',
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069172.png',
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069169.png'
+                    ],
+                    treasure: 'الفراشة تطير بين الأزهار وتشرب الرحيق',
+                    treasureImage: 'https://i.postimg.cc/9F1Jb2b1/treasure-chest.png'
+                },
+                {
+                    id: 3,
+                    name: "جزيرة الصخور",
+                    type: "rocky",
+                    image: "https://i.postimg.cc/KvLVk5dj/WhatsApp-Image-2025-04-08-at-12-43-45-4-removebg-preview.png",
+                    text: 'الـــ _____ فاكهة لذيذة ومفيدة للصحة',
+                    correctAnswer: 'تفاحة',
+                    options: ['تفاحة', 'فراشة', 'تمساح'],
+                    images: [
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069169.png',
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069326.png',
+                        'https://cdn-icons-png.flaticon.com/512/3069/3069172.png'
+                    ],
+                    treasure: 'التفاحة فاكهة لذيذة ومفيدة للصحة',
+                    treasureImage: 'https://i.postimg.cc/02wXFmr0/33089.png'
+                }
+            ],
+            selectedAnswer: null
+        };
+        
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('startScreen'),
+            islandSelection: document.getElementById('islandSelectionScreen'),
+            sailing: document.getElementById('sailingScreen'),
+            island: document.getElementById('islandScreen'),
+            puzzle: document.getElementById('puzzleScreen'),
+            treasure: document.getElementById('treasureScreen'),
+            treasureOpen: document.getElementById('treasureOpenScreen'),
+            final: document.getElementById('finalScreen')
+        };
+        
+        const startBtn = document.getElementById('startBtn');
+        const islandSelectors = document.querySelectorAll('.island-selector');
+        const confirmIslandBtn = document.getElementById('confirmIslandBtn');
+        const checkAnswerBtn = document.getElementById('checkAnswerBtn');
+        const nextIslandBtn = document.getElementById('nextIslandBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const puzzleText = document.getElementById('puzzleText');
+        const movingShip = document.getElementById('movingShip');
+        const destinationIsland = document.getElementById('destinationIsland');
+        const currentIsland = document.getElementById('currentIsland');
+        const treasureIsland = document.getElementById('treasureIsland');
+        const currentIslandName = document.getElementById('currentIslandName');
+        const treasureContent = document.getElementById('treasureContent');
+        const allTreasures = document.getElementById('allTreasures');
+        const stoneButton = document.getElementById('stoneButton');
+        
+        // Audio Elements
+        const bgMusic = document.getElementById('bgMusic');
+        const waveSound = document.getElementById('waveSound');
+        const clickSound = document.getElementById('clickSound');
+        const successSound = document.getElementById('successSound');
+        const errorSound = document.getElementById('errorSound');
+        const dragSound = document.getElementById('dragSound');
+        const robotVoice1 = document.getElementById('robotVoice1');
+        const robotVoice2 = document.getElementById('robotVoice2');
+        const robotVoice3 = document.getElementById('robotVoice3');
+        
+        // Initialize game
+        function initGame() {
+            // Start background music and sounds
+            bgMusic.volume = 0.3;
+            waveSound.volume = 0.5;
+            bgMusic.play();
+            waveSound.play();
+            
+            // Play robot welcome message
+            setTimeout(() => {
+                robotVoice1.play();
+            }, 1000);
+            
+            // Set up event listeners
+            startBtn.addEventListener('click', startAdventure);
+            islandSelectors.forEach(island => {
+                island.addEventListener('click', selectIsland);
+            });
+            confirmIslandBtn.addEventListener('click', confirmIsland);
+            checkAnswerBtn.addEventListener('click', checkAnswer);
+            nextIslandBtn.addEventListener('click', goToNextIsland);
+            restartBtn.addEventListener('click', restartGame);
+            stoneButton.addEventListener('click', showPuzzle);
+            
+            // Drag and drop setup
+            setupDragAndDrop();
+        }
+        
+        // Show screen helper function
+        function showScreen(screenName) {
+            // Hide all screens
+            Object.values(screens).forEach(screen => {
+                screen.classList.add('opacity-0', 'pointer-events-none');
+            });
+            
+            // Show the requested screen
+            screens[screenName].classList.remove('opacity-0', 'pointer-events-none');
+            gameState.currentScreen = screenName;
+            
+            // Play click sound
+            clickSound.currentTime = 0;
+            clickSound.play();
+        }
+        
+        // Start adventure
+        function startAdventure() {
+            showScreen('islandSelection');
+        }
+        
+        // Select island
+        function selectIsland() {
+            const islandId = parseInt(this.getAttribute('data-island'));
+            gameState.selectedIsland = islandId;
+            
+            // Update UI
+            islandSelectors.forEach(island => {
+                island.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Show confirm button
+            confirmIslandBtn.classList.remove('opacity-0');
+        }
+        
+        // Confirm island selection
+        function confirmIsland() {
+            gameState.currentIsland = gameState.selectedIsland;
+            currentIslandName.textContent = gameState.puzzles[gameState.currentIsland - 1].name;
+            showScreen('sailing');
+            
+            // Create destination island
+            createIsland(destinationIsland, gameState.currentIsland);
+            
+            // Move ship to the right
+            setTimeout(() => {
+                movingShip.style.left = 'calc(100% - 200px)';
+                destinationIsland.classList.remove('opacity-0');
+            }, 500);
+            
+            // Arrive at island after ship moves
+            setTimeout(() => {
+                showIslandScreen();
+            }, 5500);
+        }
+        
+        // Show island screen
+        function showIslandScreen() {
+            // Create current island with image
+            createIsland(currentIsland, gameState.currentIsland);
+            
+            // Add elements to the island
+            const elementsContainer = currentIsland.querySelector('.island-elements');
+            
+            // Add pirate robot
+            const robotDiv = document.createElement('div');
+            robotDiv.className = 'pirate-robot absolute bottom-32 left-1/2 transform -translate-x-1/2';
+            robotDiv.innerHTML = `
+                <img src="https://i.postimg.cc/QNTrtrLr/pngegg-12.png" alt="الروبوت القرصان" class="w-32 h-32 character-img">
+            `;
+            elementsContainer.appendChild(robotDiv);
+            
+            showScreen('island');
+        }
+        
+        // Create island with image
+        function createIsland(container, islandId) {
+            const island = gameState.puzzles[islandId - 1];
+            
+            // Clear previous content
+            container.innerHTML = '';
+            
+            // Create image element
+            const img = document.createElement('img');
+            img.src = island.image;
+            img.alt = island.name;
+            img.className = 'island-img';
+            
+            // Create overlay and elements containers
+            const overlay = document.createElement('div');
+            overlay.className = 'island-overlay';
+            
+            const elements = document.createElement('div');
+            elements.className = 'island-elements';
+            
+            // Add to container
+            container.appendChild(img);
+            container.appendChild(overlay);
+            container.appendChild(elements);
+            
+            return container;
+        }
+        
+        // Create treasure island
+        function createTreasureIsland() {
+            const island = gameState.puzzles[gameState.currentIsland - 1];
+            
+            // Clear previous content
+            treasureIsland.innerHTML = '';
+            
+            // Create image element
+            const img = document.createElement('img');
+            img.src = island.image;
+            img.alt = island.name;
+            img.className = 'island-img';
+            
+            // Create overlay and elements containers
+            const overlay = document.createElement('div');
+            overlay.className = 'island-overlay';
+            
+            const elements = document.createElement('div');
+            elements.className = 'island-elements';
+            
+            // Add treasure box
+            const treasureBox = document.createElement('img');
+            treasureBox.id = 'treasureBox';
+            treasureBox.src = island.treasureImage;
+            treasureBox.alt = 'صندوق الكنز';
+            treasureBox.className = 'treasure-box-img';
+            elements.appendChild(treasureBox);
+            
+            // Add pirate robot
+            const robotDiv = document.createElement('div');
+            robotDiv.className = 'pirate-robot absolute bottom-32 left-1/2 transform translate-x-16';
+            robotDiv.innerHTML = `
+                <img src="https://i.postimg.cc/QNTrtrLr/pngegg-12.png" alt="الروبوت القرصان" class="w-32 h-32 character-img">
+            `;
+            elements.appendChild(robotDiv);
+            
+            // Add to container
+            treasureIsland.appendChild(img);
+            treasureIsland.appendChild(overlay);
+            treasureIsland.appendChild(elements);
+            
+            // Add event listener for treasure box
+            treasureBox.addEventListener('click', openTreasure);
+            
+            showScreen('treasure');
+            
+            return treasureIsland;
+        }
+        
+        // Show puzzle
+        function showPuzzle() {
+            // Load current puzzle
+            const puzzle = gameState.puzzles[gameState.currentIsland - 1];
+            puzzleText.innerHTML = puzzle.text.replace('_____', `<span class="drop-zone border-b-4 border-blue-500 px-2 inline-block min-w-20" data-correct="${puzzle.correctAnswer}">_____</span>`);
+            
+            // Update options
+            const dragItems = document.querySelectorAll('.drag-item');
+            dragItems.forEach((item, index) => {
+                item.setAttribute('data-answer', puzzle.options[index]);
+                item.querySelector('img').src = puzzle.images[index];
+                item.querySelector('p').textContent = puzzle.options[index];
+            });
+            
+            showScreen('puzzle');
+            
+            // Reset selected answer
+            gameState.selectedAnswer = null;
+            
+            // Re-setup drag and drop for new elements
+            setupDragAndDrop();
+        }
+        
+        // Setup drag and drop
+        function setupDragAndDrop() {
+            const dragItems = document.querySelectorAll('.drag-item');
+            const dropZones = document.querySelectorAll('.drop-zone');
+            
+            dragItems.forEach(item => {
+                item.addEventListener('dragstart', dragStart);
+                item.addEventListener('dragend', dragEnd);
+                
+                // Add click event for touch devices
+                item.addEventListener('click', function() {
+                    if (window.innerWidth <= 768) { // For mobile devices
+                        const answer = this.getAttribute('data-answer');
+                        gameState.selectedAnswer = answer;
+                        
+                        // Highlight selected answer
+                        dragItems.forEach(i => i.classList.remove('bg-blue-200'));
+                        this.classList.add('bg-blue-200');
+                        
+                        // Update drop zone
+                        const dropZone = document.querySelector('.drop-zone');
+                        dropZone.textContent = answer;
+                        
+                        // Play drag sound
+                        dragSound.currentTime = 0;
+                        dragSound.play();
+                    }
+                });
+            });
+            
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', dragOver);
+                zone.addEventListener('dragenter', dragEnter);
+                zone.addEventListener('dragleave', dragLeave);
+                zone.addEventListener('drop', drop);
+            });
+            
+            // Sound buttons
+            document.querySelectorAll('.sound-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const word = this.parentElement.querySelector('p').textContent;
+                    speakWord(word);
+                });
+            });
+        }
+        
+        // Drag and drop functions
+        function dragStart() {
+            this.classList.add('dragging');
+            gameState.selectedAnswer = this.getAttribute('data-answer');
+            
+            // Play drag sound
+            dragSound.currentTime = 0;
+            dragSound.play();
+        }
+        
+        function dragEnd() {
+            this.classList.remove('dragging');
+        }
+        
+        function dragOver(e) {
+            e.preventDefault();
+        }
+        
+        function dragEnter(e) {
+            e.preventDefault();
+            this.classList.add('highlight');
+        }
+        
+        function dragLeave() {
+            this.classList.remove('highlight');
+        }
+        
+        function drop(e) {
+            e.preventDefault();
+            this.classList.remove('highlight');
+            
+            const answer = gameState.selectedAnswer;
+            this.textContent = answer;
+        }
+        
+        // Check answer
+        function checkAnswer() {
+            const dropZone = document.querySelector('.drop-zone');
+            const correctAnswer = dropZone.getAttribute('data-correct');
+            const userAnswer = dropZone.textContent.trim();
+            
+            if (userAnswer === '_____') {
+                // No answer selected
+                robotVoice3.play();
+                alert('الرجاء اختيار إجابة أولاً!');
+                return;
+            }
+            
+            if (userAnswer === correctAnswer) {
+                // Correct answer
+                dropZone.classList.add('success', 'text-green-600');
+                successSound.play();
+                robotVoice2.play();
+                
+                // Show treasure screen after delay
+                setTimeout(() => {
+                    createTreasureIsland();
+                    showScreen('treasure');
+                    
+                    // Automatically open treasure after 1 second
+                    setTimeout(() => {
+                        document.getElementById('treasureBox').click();
+                    }, 1000);
+                }, 2000);
+            } else {
+                // Wrong answer
+                dropZone.classList.add('shake', 'text-red-600');
+                errorSound.play();
+                robotVoice3.play();
+                
+                // Reset after animation
+                setTimeout(() => {
+                    dropZone.classList.remove('shake', 'text-red-600');
+                    dropZone.textContent = '_____';
+                }, 1000);
+            }
+        }
+        
+        // Open treasure
+        function openTreasure() {
+            const puzzle = gameState.puzzles[gameState.currentIsland - 1];
+            
+            // Update treasure content with styled lyrics
+            treasureContent.innerHTML = `
+                <p class="treasure-lyrics">"${puzzle.treasure}"</p>
+            `;
+            
+            // Add to completed islands if not already there
+            if (!gameState.completedIslands.includes(gameState.currentIsland)) {
+                gameState.completedIslands.push(gameState.currentIsland);
+            }
+            
+            showScreen('treasureOpen');
+            
+            // Create fireworks
+            createFireworks();
+            
+            // Check if all islands are completed
+            if (gameState.completedIslands.length >= gameState.totalIslands) {
+                // After 3 seconds, show final screen
+                setTimeout(() => {
+                    showScreen('final');
+                }, 3000);
+            }
+        }
+        
+        // Go to next island
+        function goToNextIsland() {
+            // Check if all islands are completed
+            if (gameState.completedIslands.length >= gameState.totalIslands) {
+                // All islands completed - show final screen
+                showScreen('final');
+                return;
+            }
+            
+            // Go back to island selection
+            showScreen('islandSelection');
+            
+            // Disable already completed islands
+            islandSelectors.forEach(island => {
+                const islandId = parseInt(island.getAttribute('data-island'));
+                if (gameState.completedIslands.includes(islandId)) {
+                    island.classList.add('opacity-50');
+                    island.style.cursor = 'not-allowed';
+                    island.removeEventListener('click', selectIsland);
+                } else {
+                    island.classList.remove('opacity-50');
+                    island.style.cursor = 'pointer';
+                    island.addEventListener('click', selectIsland);
+                }
+            });
+            
+            // Hide confirm button until new island is selected
+            confirmIslandBtn.classList.add('opacity-0');
+            
+            // Reset ship position
+            movingShip.style.left = '0';
+            destinationIsland.classList.add('opacity-0');
+        }
+        
+        // Restart game
+        function restartGame() {
+            gameState.currentIsland = 1;
+            gameState.completedIslands = [];
+            showScreen('start');
+            
+            // Reset ship position
+            movingShip.style.left = '0';
+            destinationIsland.classList.add('opacity-0');
+            
+            // Play robot welcome message
+            setTimeout(() => {
+                robotVoice1.play();
+            }, 1000);
+        }
+        
+        // Speak word
+        function speakWord(word) {
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'ar-SA';
+            speechSynthesis.speak(utterance);
+        }
+        
+        // Create fireworks
+        function createFireworks() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 50; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.setProperty('--tx', `${Math.random() * 200 - 100}px`);
+                firework.style.setProperty('--ty', `${Math.random() * 200 - 100}px`);
+                firework.style.left = `${50 + Math.random() * 10 - 5}%`;
+                firework.style.top = `${50 + Math.random() * 10 - 5}%`;
+                
+                document.body.appendChild(firework);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    firework.remove();
+                }, 1000);
+            }
+        }
+        
+        // Initialize the game when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+<p style="border-radius: 8px; text-align: center; font-size: 12px; color: #fff; margin-top: 16px;position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, 0.8); padding: 4px 8px;">Made with <img src="https://enzostvs-deepsite.hf.space/logo.svg" alt="DeepSite Logo" style="width: 16px; height: 16px; vertical-align: middle;display:inline-block;margin-right:3px;filter:brightness(0) invert(1);"><a href="https://enzostvs-deepsite.hf.space" style="color: #fff;text-decoration: underline;" target="_blank" >DeepSite</a> - 🧬 <a href="https://enzostvs-deepsite.hf.space?remix=k33rim/boat" style="color: #fff;text-decoration: underline;" target="_blank" >Remix</a></p></body>
+</html>
